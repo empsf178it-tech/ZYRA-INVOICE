@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZYRA Invoice — Smart Invoicing for Modern Businesses</title>
   <link rel="icon" type="image/png" href="img/zyra-icon.png?v=3" />
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <!-- Public Navigation -->
@@ -540,7 +540,10 @@
             </div>
             <div class="form-group">
               <label>Confirm Password</label>
-              <input type="password" id="regConfirm" class="form-control" required minlength="6" placeholder="Repeat password" />
+              <div class="password-wrap">
+                <input type="password" id="regConfirm" class="form-control" required minlength="6" placeholder="Repeat password" />
+                <button type="button" class="password-toggle" onclick="togglePassword('regConfirm', this)">Show</button>
+              </div>
             </div>
           </div>
           <div class="form-group">
@@ -634,8 +637,18 @@
             <li><a href="javascript:void(0)" onclick="showPage('login')">Login</a></li>
             <li><a href="javascript:void(0)" onclick="showPage('register')">Create Free Account</a></li>
             <li><a href="javascript:void(0)" onclick="launchDemo()">View Live Demo</a></li>
-            <li>support@zyrainvoice.com</li>
-            <li>Chennai, Tamil Nadu, India</li>
+            <li>
+              <a href="mailto:support@zyrainvoice.com" class="footer-contact-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <span>support@zyrainvoice.com</span>
+              </a>
+            </li>
+            <li>
+              <span class="footer-contact-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Chennai, Tamil Nadu, India</span>
+              </span>
+            </li>
           </ul>
         </div>
       </div>

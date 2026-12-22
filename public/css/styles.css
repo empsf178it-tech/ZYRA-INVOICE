@@ -369,6 +369,34 @@ button, input, select, textarea {
   border-radius: var(--radius-sm);
   padding: 6px 10px;
   cursor: pointer;
+  color: var(--text);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.pub-nav .mobile-menu-btn {
+  color: #F9FAFB;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.42);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.pub-nav .mobile-menu-btn:hover {
+  background: rgba(255, 107, 0, 0.24);
+  border-color: #FF6B00;
+}
+.footer-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-contact-item svg {
+  width: 16px;
+  height: 16px;
+  color: #FB923C;
+  flex-shrink: 0;
 }
 
 /* Public Sections */

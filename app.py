@@ -2,6 +2,7 @@ import base64
 from datetime import date, datetime, timedelta
 import csv
 from email.message import EmailMessage
+from email.utils import formataddr, parseaddr
 import io
 import json
 from decimal import Decimal
@@ -275,11 +276,15 @@ def _post_json_email_api(url, headers, payload):
 
 
 def _send_smtp_email(to_email, subject, body_text, attachment_bytes=None, attachment_name=None):
-    from_email = Config.EMAIL_FROM or Config.SMTP_FROM or Config.SMTP_USER or "noreply@zyrainvoice.com"
+    raw_from = Config.EMAIL_FROM or Config.SMTP_FROM or Config.SMTP_USER or "noreply@zyrainvoice.com"
+    parsed_name, parsed_addr = parseaddr(raw_from)
+    from_email = parsed_addr or raw_from
+    sender_name = parsed_name or "ZYRA Invoice"
+    formatted_from = formataddr((sender_name, from_email))
 
     if Config.BREVO_API_KEY:
         payload = {
-            "sender": {"email": from_email, "name": "ZYRA Invoice"},
+            "sender": {"email": from_email, "name": sender_name},
             "to": [{"email": to_email}],
             "subject": subject,
             "textContent": body_text,
@@ -302,7 +307,7 @@ def _send_smtp_email(to_email, subject, body_text, attachment_bytes=None, attach
 
     if Config.RESEND_API_KEY:
         payload = {
-            "from": from_email,
+            "from": formatted_from,
             "to": [to_email],
             "subject": subject,
             "text": body_text,
@@ -326,7 +331,7 @@ def _send_smtp_email(to_email, subject, body_text, attachment_bytes=None, attach
         return False
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = from_email
+    msg["From"] = formatted_from
     msg["To"] = to_email
     msg.set_content(body_text)
     if attachment_bytes and attachment_name:

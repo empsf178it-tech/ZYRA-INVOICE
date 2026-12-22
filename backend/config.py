@@ -32,3 +32,6 @@ class Config:
     SMTP_USER = os.environ.get("SMTP_USER", _local.get("SMTP_USER", ""))
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", _local.get("SMTP_PASSWORD", ""))
     SMTP_FROM = os.environ.get("SMTP_FROM", _local.get("SMTP_FROM", ""))
+    EMAIL_FROM = os.environ.get("EMAIL_FROM", _local.get("EMAIL_FROM", ""))
+    BREVO_API_KEY = os.environ.get("BREVO_API_KEY", _local.get("BREVO_API_KEY", ""))
+    RESEND_API_KEY = os.environ.get("RESEND_API_KEY", _local.get("RESEND_API_KEY", ""))

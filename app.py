@@ -1,7 +1,9 @@
+import base64
 from datetime import date, datetime, timedelta
 import csv
 from email.message import EmailMessage
 import io
+import json
 from decimal import Decimal
 from functools import wraps
 import os
@@ -9,7 +11,9 @@ import secrets
 import smtplib
 import threading
 import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from flask import Flask, Response, jsonify, redirect, request, send_file, send_from_directory, session
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
@@ -248,12 +252,81 @@ def _get_reset_serializer():
     return URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="zyra-password-reset")
 
 
+def _is_email_configured():
+    return bool(Config.BREVO_API_KEY or Config.RESEND_API_KEY or Config.SMTP_HOST)
+
+
+def _post_json_email_api(url, headers, payload):
+    req = Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=15) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f"Email API returned status {resp.status}")
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Email API error {exc.code}: {detail}") from exc
+    except URLError as exc:
+        raise RuntimeError(f"Email API connection failed: {exc.reason}") from exc
+
+
 def _send_smtp_email(to_email, subject, body_text, attachment_bytes=None, attachment_name=None):
+    from_email = Config.EMAIL_FROM or Config.SMTP_FROM or Config.SMTP_USER or "noreply@zyrainvoice.com"
+
+    if Config.BREVO_API_KEY:
+        payload = {
+            "sender": {"email": from_email, "name": "ZYRA Invoice"},
+            "to": [{"email": to_email}],
+            "subject": subject,
+            "textContent": body_text,
+        }
+        if attachment_bytes and attachment_name:
+            payload["attachment"] = [{
+                "content": base64.b64encode(attachment_bytes).decode("ascii"),
+                "name": attachment_name,
+            }]
+        _post_json_email_api(
+            "https://api.brevo.com/v3/smtp/email",
+            {
+                "api-key": Config.BREVO_API_KEY,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+            },
+            payload,
+        )
+        return True
+
+    if Config.RESEND_API_KEY:
+        payload = {
+            "from": from_email,
+            "to": [to_email],
+            "subject": subject,
+            "text": body_text,
+        }
+        if attachment_bytes and attachment_name:
+            payload["attachments"] = [{
+                "filename": attachment_name,
+                "content": base64.b64encode(attachment_bytes).decode("ascii"),
+            }]
+        _post_json_email_api(
+            "https://api.resend.com/emails",
+            {
+                "Authorization": f"Bearer {Config.RESEND_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            payload,
+        )
+        return True
+
     if not Config.SMTP_HOST:
         return False
     msg = EmailMessage()
     msg["Subject"] = subject
-    msg["From"] = Config.SMTP_FROM or Config.SMTP_USER or "noreply@zyrainvoice.com"
+    msg["From"] = from_email
     msg["To"] = to_email
     msg.set_content(body_text)
     if attachment_bytes and attachment_name:
@@ -284,7 +357,7 @@ def forgot_password():
         token = _get_reset_serializer().dumps({"uid": user["id"], "email": email})
         reset_url = f"{request.host_url.rstrip('/')}/?reset_token={token}"
         sent = False
-        if Config.SMTP_HOST:
+        if _is_email_configured():
             try:
                 sent = _send_smtp_email(
                     email,
@@ -977,7 +1050,7 @@ def create_invoice():
                     (inv_id, it["product_id"], it["description"], it["quantity"], it["unit_price"], it["tax_rate"], it["line_total"]),
                 )
         conn.commit()
-        if status == "Sent" and Config.SMTP_HOST:
+        if status == "Sent" and _is_email_configured():
             _auto_send_invoice_email_async(inv_id, uid, request.host_url.rstrip("/"))
         return jsonify({"id": inv_id, "message": "Invoice created."}), 201
     except Exception as exc:
@@ -1305,9 +1378,12 @@ def send_invoice_email(inv_id):
             f"Thank you,\n{user['business_name']}"
         )
 
-        if Config.SMTP_HOST:
+        if _is_email_configured():
             pdf_buf = generate_invoice_pdf(_serialize(invoice), _serialize(items), _serialize(user))
-            _send_smtp_email(to_email, subject, body, pdf_buf.getvalue(), f"{invoice['invoice_number']}.pdf")
+            try:
+                _send_smtp_email(to_email, subject, body, pdf_buf.getvalue(), f"{invoice['invoice_number']}.pdf")
+            except Exception as exc:
+                return jsonify({"error": f"Failed to send email: {exc}"}), 502
             return jsonify({"mode": "smtp", "message": f"Invoice emailed to {to_email}."})
 
         return jsonify({

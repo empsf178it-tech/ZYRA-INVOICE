@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZYRA Invoice — Smart Invoicing for Modern Businesses</title>
+  <link rel="icon" type="image/png" href="img/zyra-icon.png?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
+</head>
+<body>
+  <!-- Public Navigation -->
+  <header class="pub-nav">
+    <div class="container pub-nav-inner">
+      <div class="brand" onclick="showPage('home')">
+        <img src="img/zyra-icon.png?v=3" alt="ZYRA Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-title">ZYRA</span>
+          <span class="brand-subtitle">INVOICE</span>
+        </div>
+      </div>
+
+      <nav class="pub-links" id="pubLinks">
+        <a href="#page-home" class="pub-link active" data-page="home" onclick="showPage('home', event)">Home</a>
+        <a href="#page-about" class="pub-link" data-page="about" onclick="showPage('about', event)">About Us</a>
+        <a href="#page-services" class="pub-link" data-page="services" onclick="showPage('services', event)">Services</a>
+        <a href="#page-pricing" class="pub-link" data-page="pricing" onclick="showPage('pricing', event)">Pricing</a>
+        <a href="#page-contact" class="pub-link" data-page="contact" onclick="showPage('contact', event)">Contact</a>
+        <div class="pub-mobile-cta">
+          <button id="mobileNavCtaBtn" class="btn btn-primary" onclick="showPage('login')">Login</button>
+        </div>
+      </nav>
+
+      <div class="pub-actions">
+        <button id="navCtaBtn" class="btn btn-primary btn-sm nav-desktop-cta" onclick="showPage('login')">Login</button>
+        <button class="mobile-menu-btn pub-mobile-btn" onclick="document.getElementById('pubLinks').classList.toggle('open')" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. HOME PAGE -->
+  <section id="page-home" class="pub-page active">
+    <div class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-pill">Invoice Management &amp; Billing System</span>
+          <h1>Smart Invoicing for Modern Businesses.</h1>
+          <p>
+            Create professional invoices, manage customers and services, generate downloadable PDFs,
+            and track payments effortlessly in one centralized platform.
+          </p>
+          <div class="hero-btns">
+            <button class="btn btn-primary btn-lg" onclick="showPage('register')">Get Started Free</button>
+            <button class="btn btn-outline btn-lg" onclick="launchDemo()">View Live Demo</button>
+          </div>
+        </div>
+
+        <div class="hero-preview">
+          <div class="preview-top">
+            <strong style="color: #FBBF24;">ZYRA Invoice Dashboard</strong>
+            <span class="badge badge-paid">Live Sync</span>
+          </div>
+          <div class="preview-kpis">
+            <div class="preview-kpi">
+              <span>Total Revenue</span>
+              <strong>₹5,42,000</strong>
+            </div>
+            <div class="preview-kpi">
+              <span>Total Invoices</span>
+              <strong>128</strong>
+            </div>
+            <div class="preview-kpi">
+              <span>Paid Invoices</span>
+              <strong style="color: var(--success);">96</strong>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>INV-1001</td>
+                  <td>ABC Technologies</td>
+                  <td>₹29,500</td>
+                  <td><span class="badge badge-paid">Paid</span></td>
+                </tr>
+                <tr>
+                  <td>INV-1002</td>
+                  <td>Bright Solutions</td>
+                  <td>₹21,240</td>
+                  <td><span class="badge badge-overdue">Overdue</span></td>
+                </tr>
+                <tr>
+                  <td>INV-1003</td>
+                  <td>WebCore Pvt Ltd</td>
+                  <td>₹43,660</td>
+                  <td><span class="badge badge-partially">Partial</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Feature Highlights -->
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Everything You Need to Get Paid Faster</h2>
+          <p>Replace manual Word and Excel billing with an organized, accurate invoice workflow.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </div>
+            <h3>Create &amp; Download PDFs</h3>
+            <p>Generate clean, itemized invoices with automatic subtotal, discount, and GST/tax calculations in seconds.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Customer Management</h3>
+            <p>Store billing addresses, GSTINs, contact details, and view complete customer invoice &amp; balance history.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            </div>
+            <h3>Payment Tracking</h3>
+            <p>Record full or partial payments, track overdue bills automatically, and maintain clear payment receipts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="section" style="background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <div class="container">
+        <div class="section-header">
+          <h2>How ZYRA Invoice Works</h2>
+          <p>From registration to receiving payment in four straightforward steps.</p>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="card">
+              <span class="badge badge-sent" style="margin-bottom: 10px;">Step 1</span>
+              <h3>Set Up Business</h3>
+              <p>Create your account and add your business name, address, GST details, and invoice prefix.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="card">
+              <span class="badge badge-sent" style="margin-bottom: 10px;">Step 2</span>
+              <h3>Add Customers &amp; Items</h3>
+              <p>Save reusable products, services, and customer profiles so billing takes seconds.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="card">
+              <span class="badge badge-sent" style="margin-bottom: 10px;">Step 3</span>
+              <h3>Generate Invoice PDF</h3>
+              <p>Select items, apply taxes or discounts, save your invoice, and export a ready-to-send PDF.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="card">
+              <span class="badge badge-paid" style="margin-bottom: 10px;">Step 4</span>
+              <h3>Track Payments</h3>
+              <p>Log full or partial payments and monitor paid, pending, and overdue balances on your dashboard.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benefits & FAQs -->
+    <div class="section">
+      <div class="container grid-2">
+        <div class="card">
+          <h3>Why Businesses Choose ZYRA Invoice</h3>
+          <ul class="price-list">
+            <li>Eliminates manual calculation and data-entry errors</li>
+            <li>Centralized, searchable archive of all invoices and receipts</li>
+            <li>Instant visibility into unpaid and overdue customer balances</li>
+            <li>Built for freelancers, IT companies, agencies, retail &amp; wholesale</li>
+          </ul>
+          <button class="btn btn-navy" onclick="showPage('register')">Create Free Account</button>
+        </div>
+        <div class="card">
+          <h3>Frequently Asked Questions</h3>
+          <div style="margin-top: 12px;">
+            <p><strong>Can I download invoices as PDF?</strong><br/>Yes, every invoice can be downloaded as a formatted A4 PDF with one click.</p>
+            <p style="margin-top: 12px;"><strong>Does it support partial payments?</strong><br/>Yes, recording a partial payment automatically updates the invoice status and remaining balance.</p>
+            <p style="margin-top: 12px;"><strong>Can I try it without registering?</strong><br/>Click "View Live Demo" to explore a pre-populated workspace immediately.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ABOUT US PAGE -->
+  <section id="page-about" class="pub-page">
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>About ZYRA Invoice</h2>
+          <p>We are on a mission to simplify billing with a smart, secure, and easy-to-use invoicing platform.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 32px;">
+          <div class="card">
+            <h3>The Problem We Solve</h3>
+            <p>
+              Small businesses, freelancers, and growing agencies often rely on scattered Word documents and
+              spreadsheets to create bills. That leads to calculation mistakes, lost invoice history, and
+              missed follow-ups on overdue payments.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Our Platform</h3>
+            <p>
+              ZYRA Invoice brings customer records, reusable products and services, automated tax calculation,
+              PDF generation, and payment tracking together in a clean web application.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <h3>Our Mission</h3>
+            <p>Empower every business to create accurate invoices and understand their billing position in real time.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <h3>Our Vision</h3>
+            <p>Become the most trusted, clutter-free billing workspace for modern service and product businesses.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <h3>Core Values</h3>
+            <p>Simplicity in design, accuracy in every calculation, and trust in safeguarding your business records.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SERVICES / FEATURES PAGE -->
+  <section id="page-services" class="pub-page">
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Our Services &amp; Features</h2>
+          <p>All the tools you need to manage your invoices, customers, and business payments in one place.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+            </div>
+            <h3>Invoice Creation &amp; PDFs</h3>
+            <p>Create, edit, search, and download professional PDF invoices with Draft, Sent, Paid, Partial, and Overdue statuses.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            </div>
+            <h3>Customer Management</h3>
+            <p>Maintain customer contacts, billing addresses, GST numbers, and view each client's outstanding balance.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h3>Products &amp; Services Catalog</h3>
+            <p>Save reusable items with item codes, unit prices, units of measure, and default tax rates.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <h3>Payment Tracking</h3>
+            <p>Record full or partial payments via Bank Transfer, UPI, Card, Cash, or Cheque with reference numbers.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <h3>Dashboard &amp; Summaries</h3>
+            <p>Track total revenue received, total invoices, paid vs. unpaid counts, and monthly billing trends.</p>
+          </div>
+          <div class="card">
+            <div class="icon-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </div>
+            <h3>Business Profile &amp; Settings</h3>
+            <p>Configure your business logo details, GSTIN, default payment terms, currency, and invoice numbering.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PRICING PAGE -->
+  <section id="page-pricing" class="pub-page">
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Simple &amp; Flexible Pricing</h2>
+          <p>Choose a plan that fits your business needs.</p>
+          <div class="pricing-toggle">
+            <button id="btnMonthly" class="active" onclick="setBilling('monthly')">Monthly</button>
+            <button id="btnAnnual" onclick="setBilling('annual')">Annual (Save 20%)</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card price-card">
+            <h3>Free</h3>
+            <p>For freelancers just getting started.</p>
+            <div class="price-amt" data-monthly="0" data-annual="0">₹0 <span>/month</span></div>
+            <ul class="price-list">
+              <li>Up to 15 invoices / month</li>
+              <li>Customer &amp; item management</li>
+              <li>PDF invoice downloads</li>
+              <li>Basic dashboard summary</li>
+            </ul>
+            <button class="btn btn-outline" style="width: 100%;" onclick="showPage('register')">Get Started</button>
+          </div>
+
+          <div class="card price-card featured">
+            <span class="price-badge">Most Popular</span>
+            <h3>Professional</h3>
+            <p>For growing businesses &amp; agencies.</p>
+            <div class="price-amt" data-monthly="499" data-annual="399">₹499 <span>/month</span></div>
+            <ul class="price-list">
+              <li>Unlimited invoices &amp; customers</li>
+              <li>Full &amp; partial payment tracking</li>
+              <li>GST &amp; custom tax rates</li>
+              <li>Priority email support</li>
+            </ul>
+            <button class="btn btn-primary" style="width: 100%;" onclick="showPage('register')">Start Free Trial</button>
+          </div>
+
+          <div class="card price-card">
+            <h3>Business</h3>
+            <p>For established teams &amp; firms.</p>
+            <div class="price-amt" data-monthly="999" data-annual="799">₹999 <span>/month</span></div>
+            <ul class="price-list">
+              <li>Everything in Professional</li>
+              <li>Multiple user roles (upcoming)</li>
+              <li>Custom branding &amp; templates</li>
+              <li>Dedicated onboarding support</li>
+            </ul>
+            <button class="btn btn-outline" style="width: 100%;" onclick="showPage('contact')">Contact Sales</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONTACT US PAGE -->
+  <section id="page-contact" class="pub-page">
+    <div class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Get in Touch</h2>
+          <p>Have questions about ZYRA Invoice? We're here to help.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card contact-info-card">
+            <div>
+              <h3>Contact Information</h3>
+              <p style="margin-bottom: 24px;">Reach out to our team for sales inquiries, onboarding, or technical support.</p>
+              <div class="contact-list">
+                <div class="contact-item">
+                  <div class="contact-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Phone</span>
+                    <strong class="contact-val">+91 98765 43210</strong>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <div class="contact-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Email</span>
+                    <strong class="contact-val">support@zyrainvoice.com</strong>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <div class="contact-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Office</span>
+                    <strong class="contact-val">Chennai, Tamil Nadu, India</strong>
+                  </div>
+                </div>
+                <div class="contact-item">
+                  <div class="contact-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  </div>
+                  <div>
+                    <span class="contact-label">Support Hours</span>
+                    <strong class="contact-val">Mon – Sat, 9:30 AM – 6:30 PM IST</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="contact-note">
+              <strong>Need quick assistance?</strong>
+              <span>Our Chennai support team typically responds within 24 hours on business days.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Send Us a Message</h3>
+            <div id="contactAlert"></div>
+            <form id="contactForm" onsubmit="handleContact(event)" style="margin-top: 14px;">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="contactName" class="form-control" required placeholder="Your name" />
+              </div>
+              <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="contactEmail" class="form-control" required placeholder="you@company.com" />
+              </div>
+              <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="contactSubject" class="form-control" placeholder="Sales / Support" />
+              </div>
+              <div class="form-group">
+                <label>Message</label>
+                <textarea id="contactMessage" class="form-control" rows="4" required placeholder="How can we help?"></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. LOGIN MODAL -->
+  <div id="page-login" class="modal-backdrop" onclick="if(event.target===this) closeAuthModals()">
+    <div class="auth-card">
+      <button type="button" class="auth-close" onclick="closeAuthModals()" aria-label="Close">×</button>
+      <h2>Welcome Back</h2>
+        <p class="auth-sub">Login to your ZYRA Invoice workspace.</p>
+        <div id="loginAlert"></div>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" required placeholder="name@business.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" class="form-control" required placeholder="Enter password" />
+              <button type="button" class="password-toggle" onclick="togglePassword('loginPassword', this)">Show</button>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; font-size: 0.88rem;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="checkbox" id="rememberMe" /> Remember me
+            </label>
+            <a href="javascript:void(0)" style="color: var(--primary-accent);" onclick="showPage('forgot')">Forgot Password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">Login</button>
+          <button type="button" class="btn btn-outline" style="width: 100%;" onclick="launchDemo()">Try Instant Demo Account</button>
+        </form>
+        <p style="text-align: center; margin-top: 18px; font-size: 0.9rem; color: var(--text-muted);">
+          Don't have an account? <a href="javascript:void(0)" style="color: var(--primary-accent); font-weight: 600;" onclick="showPage('register')">Register</a>
+        </p>
+      </div>
+  </div>
+
+  <!-- 7. REGISTRATION MODAL -->
+  <div id="page-register" class="modal-backdrop" onclick="if(event.target===this) closeAuthModals()">
+    <div class="auth-card">
+      <button type="button" class="auth-close" onclick="closeAuthModals()" aria-label="Close">×</button>
+      <h2>Create Your Account</h2>
+        <p class="auth-sub">Start managing invoices, customers, and payments in minutes.</p>
+        <div id="regAlert"></div>
+        <form onsubmit="handleRegister(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="regName" class="form-control" required placeholder="Arjun Kumar" />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="text" id="regPhone" class="form-control" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Business Name</label>
+            <input type="text" id="regBusiness" class="form-control" required placeholder="Your Company Pvt Ltd" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" class="form-control" required placeholder="you@business.com" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Password</label>
+              <div class="password-wrap">
+                <input type="password" id="regPassword" class="form-control" required minlength="6" placeholder="Min 6 chars" />
+                <button type="button" class="password-toggle" onclick="togglePassword('regPassword', this)">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Confirm Password</label>
+              <input type="password" id="regConfirm" class="form-control" required minlength="6" placeholder="Repeat password" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 400; cursor: pointer;">
+              <input type="checkbox" id="regTerms" required />
+              I agree to the Terms &amp; Conditions
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+        <p style="text-align: center; margin-top: 18px; font-size: 0.9rem; color: var(--text-muted);">
+          Already have an account? <a href="javascript:void(0)" style="color: var(--primary-accent); font-weight: 600;" onclick="showPage('login')">Login</a>
+        </p>
+      </div>
+  </div>
+
+  <!-- 8. FORGOT / RESET PASSWORD MODAL -->
+  <div id="page-forgot" class="modal-backdrop" onclick="if(event.target===this) closeAuthModals()">
+    <div class="auth-card">
+      <button type="button" class="auth-close" onclick="closeAuthModals()" aria-label="Close">×</button>
+      <h2>Reset Password</h2>
+      <p class="auth-sub">Enter your account email to receive a reset link.</p>
+      <div id="forgotAlert"></div>
+      <form id="forgotStep1Form" onsubmit="handleForgotPassword(event)">
+        <div class="form-group">
+          <label>Account Email</label>
+          <input type="email" id="forgotEmail" class="form-control" required placeholder="name@business.com" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Request Reset</button>
+      </form>
+      <form id="forgotStep2Form" onsubmit="handleResetPassword(event)" style="display:none; margin-top: 14px;">
+        <input type="hidden" id="resetTokenInput" />
+        <div class="form-group">
+          <label>New Password (min 6 chars)</label>
+          <div class="password-wrap">
+            <input type="password" id="resetNewPassword" class="form-control" required minlength="6" placeholder="Enter new password" />
+            <button type="button" class="password-toggle" onclick="togglePassword('resetNewPassword', this)">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Update Password</button>
+      </form>
+      <p style="text-align: center; margin-top: 16px; font-size: 0.9rem; color: var(--text-muted);">
+        Remembered it? <a href="javascript:void(0)" style="color: var(--primary-accent); font-weight: 600;" onclick="showPage('login')">Back to Login</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="pub-footer">
+    <div class="container">
+      <div class="pub-footer-grid">
+        <div>
+          <div class="brand" style="margin-bottom: 14px;" onclick="showPage('home')">
+            <img src="img/zyra-icon.png?v=3" alt="ZYRA Logo" class="brand-logo" />
+            <div class="brand-text">
+              <span class="brand-title">ZYRA</span>
+              <span class="brand-subtitle">INVOICE</span>
+            </div>
+          </div>
+          <p style="max-width: 340px; font-size: 0.9rem; line-height: 1.65;">
+            Web-based Invoice Management and Billing System for modern businesses, freelancers, and agencies.
+          </p>
+          <div class="footer-socials" aria-label="Social Media">
+            <a href="#page-contact" onclick="showPage('contact', event)" class="social-btn" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="#page-contact" onclick="showPage('contact', event)" class="social-btn" aria-label="X" title="X">
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#page-contact" onclick="showPage('contact', event)" class="social-btn" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+            </a>
+            <a href="#page-contact" onclick="showPage('contact', event)" class="social-btn" aria-label="Facebook" title="Facebook">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul class="pub-footer-links">
+            <li><a href="javascript:void(0)" onclick="showPage('home')">Home</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('about')">About Us</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('services')">Services</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('pricing')">Pricing</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('contact')">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Workspace &amp; Support</h4>
+          <ul class="pub-footer-links">
+            <li><a href="javascript:void(0)" onclick="showPage('login')">Login</a></li>
+            <li><a href="javascript:void(0)" onclick="showPage('register')">Create Free Account</a></li>
+            <li><a href="javascript:void(0)" onclick="launchDemo()">View Live Demo</a></li>
+            <li>support@zyrainvoice.com</li>
+            <li>Chennai, Tamil Nadu, India</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pub-footer-bottom">
+        <p>© 2026 ZYRA Invoice. All rights reserved.</p>
+        <p>Smart Invoicing &amp; Billing Platform</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/public.js"></script>
+</body>
+</html>

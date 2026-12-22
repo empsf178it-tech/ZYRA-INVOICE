@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZYRA Invoice — Workspace</title>
+  <link rel="icon" type="image/png" href="img/zyra-icon.png?v=3" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a href="/" class="brand">
+          <img src="img/zyra-icon.png?v=3" alt="ZYRA Logo" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-title">ZYRA</span>
+            <span class="brand-subtitle">INVOICE</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" onclick="document.getElementById('sidebar').classList.remove('open')" aria-label="Close Menu">×</button>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="customers" onclick="switchView('customers')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Customers</span>
+        </button>
+        <button class="nav-item" data-view="products" onclick="switchView('products')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>Products &amp; Services</span>
+        </button>
+        <button class="nav-item" data-view="quotes" onclick="switchView('quotes')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          <span>Quotes</span>
+        </button>
+        <button class="nav-item" data-view="invoices" onclick="switchView('invoices')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+          <span>Invoices</span>
+        </button>
+        <button class="nav-item" data-view="recurring" onclick="switchView('recurring')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <span>Recurring Invoices</span>
+        </button>
+        <button class="nav-item" data-view="payments" onclick="switchView('payments')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span>Payments</span>
+        </button>
+        <button class="nav-item" data-view="expenses" onclick="switchView('expenses')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          <span>Expenses</span>
+        </button>
+        <button class="nav-item" data-view="timetracking" onclick="switchView('timetracking')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Time Tracking</span>
+        </button>
+        <button class="nav-item" data-view="reports" onclick="switchView('reports')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Reports</span>
+        </button>
+        <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Business Profile</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="nav-item" onclick="handleLogout()">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="app-main">
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <span class="topbar-title" id="topbarTitle">Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <span id="userBizLabel" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;"></span>
+          <button class="btn btn-primary btn-sm" onclick="openInvoiceModal()">+ Create Invoice</button>
+        </div>
+      </header>
+
+      <main class="app-content">
+        <!-- 1. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="app-view">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Revenue Received</div>
+              <div class="kpi-value" id="kpiReceived">₹0</div>
+              <div class="kpi-sub" id="kpiBilledSub">Total Billed: ₹0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Invoices</div>
+              <div class="kpi-value" id="kpiTotalInv">0</div>
+              <div class="kpi-sub">All generated invoices</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Paid Invoices</div>
+              <div class="kpi-value" style="color: var(--success);" id="kpiPaidInv">0</div>
+              <div class="kpi-sub">Settled in full</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Unpaid &amp; Overdue</div>
+              <div class="kpi-value" style="color: var(--warning);" id="kpiUnpaidInv">0</div>
+              <div class="kpi-sub" id="kpiOutstandingSub">Outstanding: ₹0</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 24px;">
+            <div class="card">
+              <h3>Revenue Overview (Monthly Billed)</h3>
+              <div class="bar-chart" id="monthlyChart"></div>
+            </div>
+            <div class="card">
+              <h3>Invoice Status Breakdown</h3>
+              <div id="statusBreakdown" style="margin-top: 16px;"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="table-card">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <strong>Recent Invoices</strong>
+                <button class="btn btn-ghost btn-sm" onclick="switchView('invoices')">View All</button>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Invoice #</th>
+                      <th>Customer</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentInvoicesBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <strong>Recent Payments</strong>
+                <button class="btn btn-ghost btn-sm" onclick="switchView('payments')">View All</button>
+              </div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Invoice #</th>
+                      <th>Method</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentPaymentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. INVOICES VIEW -->
+        <section id="view-invoices" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="invSearch" class="form-control" placeholder="Search invoice # or customer..." oninput="loadInvoices()" />
+              <select id="invStatusFilter" class="form-control" onchange="loadInvoices()">
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Sent">Sent</option>
+                <option value="Partially Paid">Partially Paid</option>
+                <option value="Paid">Paid</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openInvoiceModal()">+ New Invoice</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Customer</th>
+                    <th>Invoice Date</th>
+                    <th>Due Date</th>
+                    <th>Total</th>
+                    <th>Paid</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. CUSTOMERS VIEW -->
+        <section id="view-customers" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="custSearch" class="form-control" placeholder="Search customer name, email, phone..." oninput="loadCustomers()" />
+              <select id="custStatusFilter" class="form-control" onchange="loadCustomers()">
+                <option value="Active">Active</option>
+                <option value="Archived">Archived</option>
+                <option value="">All</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openCustomerModal()">+ Add Customer</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Customer / Business</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Invoices</th>
+                    <th>Outstanding</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PRODUCTS & SERVICES VIEW -->
+        <section id="view-products" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="prodSearch" class="form-control" placeholder="Search name, code, HSN/SAC..." oninput="loadProducts()" />
+              <select id="prodTypeFilter" class="form-control" onchange="loadProducts()">
+                <option value="">All Types</option>
+                <option value="Service">Services</option>
+                <option value="Product">Products</option>
+              </select>
+              <select id="prodStatusFilter" class="form-control" onchange="loadProducts()">
+                <option value="Active">Active</option>
+                <option value="Archived">Archived</option>
+                <option value="">All</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="/api/products/export" class="btn btn-outline">Export CSV</a>
+              <button class="btn btn-primary" onclick="openProductModal()">+ Add Product / Service</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item Name</th>
+                    <th>Type</th>
+                    <th>Code</th>
+                    <th>HSN / SAC</th>
+                    <th>Unit Price</th>
+                    <th>Unit</th>
+                    <th>Tax %</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PAYMENTS VIEW -->
+        <section id="view-payments" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="paySearch" class="form-control" placeholder="Search invoice #, customer, ref..." oninput="loadPayments()" />
+              <select id="payMethodFilter" class="form-control" onchange="loadPayments()">
+                <option value="">All Methods</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Invoice #</th>
+                    <th>Customer</th>
+                    <th>Method</th>
+                    <th>Reference</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. QUOTES / ESTIMATES VIEW -->
+        <section id="view-quotes" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="quoteSearch" class="form-control" placeholder="Search quote # or customer..." oninput="loadQuotes()" />
+              <select id="quoteStatusFilter" class="form-control" onchange="loadQuotes()">
+                <option value="">All Statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Sent">Sent</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Declined">Declined</option>
+                <option value="Invoiced">Invoiced</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openQuoteModal()">+ New Quote</button>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Quote #</th>
+                    <th>Customer</th>
+                    <th>Quote Date</th>
+                    <th>Expiry Date</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="quotesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. RECURRING INVOICES VIEW -->
+        <section id="view-recurring" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <span style="color: var(--text-muted); font-size: 0.92rem;">Automate repeat billing profiles and generate invoices in one click.</span>
+            </div>
+            <button class="btn btn-primary" onclick="openRecurringModal()">+ New Recurring Profile</button>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Profile Name</th>
+                    <th>Customer</th>
+                    <th>Frequency</th>
+                    <th>Next Invoice Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recurringTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. EXPENSES VIEW -->
+        <section id="view-expenses" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <input type="text" id="expSearch" class="form-control" placeholder="Search vendor or notes..." oninput="loadExpenses()" />
+              <select id="expCatFilter" class="form-control" onchange="loadExpenses()">
+                <option value="">All Categories</option>
+                <option value="Cloud & Hosting">Cloud &amp; Hosting</option>
+                <option value="Software & SaaS">Software &amp; SaaS</option>
+                <option value="Office Supplies">Office Supplies</option>
+                <option value="Travel & Meals">Travel &amp; Meals</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Rent & Utilities">Rent &amp; Utilities</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="openExpenseModal()">+ Record Expense</button>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Vendor</th>
+                    <th>Customer (Billable)</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 9. TIME TRACKING VIEW -->
+        <section id="view-timetracking" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <select id="timeStatusFilter" class="form-control" onchange="loadTimeLogs()">
+                <option value="">All Time Logs</option>
+                <option value="Unbilled">Unbilled</option>
+                <option value="Billed">Billed</option>
+              </select>
+              <button class="btn btn-navy" onclick="invoiceSelectedTimeLogs()">🧾 Invoice Selected Unbilled</button>
+            </div>
+            <button class="btn btn-primary" onclick="openTimeModal()">+ Log Time</button>
+          </div>
+          <div class="table-card">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:36px;"><input type="checkbox" onchange="toggleAllTimeLogs(this)" /></th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Project / Task</th>
+                    <th>Hours</th>
+                    <th>Rate/hr</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="timeLogsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. REPORTS & ANALYTICS VIEW -->
+        <section id="view-reports" class="app-view" style="display: none;">
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <span style="color: var(--text-muted); font-size: 0.92rem;">Financial summary, tax overview, customer billing, and CSV exports.</span>
+            </div>
+            <div class="toolbar-actions">
+              <a class="btn btn-outline" href="/api/reports/export?type=invoices" target="_blank">⬇ Export Invoices CSV</a>
+              <a class="btn btn-outline" href="/api/reports/export?type=expenses" target="_blank">⬇ Export Expenses CSV</a>
+            </div>
+          </div>
+          <div class="kpi-grid" id="reportKpis"></div>
+          <div class="grid-2">
+            <div class="table-card">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border);"><strong>Customer-wise Billing Summary</strong></div>
+              <div class="table-responsive">
+                <table>
+                  <thead><tr><th>Customer</th><th>Invoices</th><th>Billed</th><th>Paid</th><th>Outstanding</th></tr></thead>
+                  <tbody id="repCustomerBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="table-card">
+              <div style="padding: 16px 20px; border-bottom: 1px solid var(--border);"><strong>Expenses by Category</strong></div>
+              <div class="table-responsive">
+                <table>
+                  <thead><tr><th>Category</th><th>Entries</th><th>Total</th></tr></thead>
+                  <tbody id="repExpenseBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="table-card" style="margin-top: 20px;">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border);"><strong>Monthly GST Tax Summary</strong></div>
+            <div class="table-responsive">
+              <table>
+                <thead><tr><th>Month</th><th>Invoices</th><th>Taxable Value</th><th>CGST</th><th>SGST</th><th>Output GST</th><th>Input GST</th><th>Net GST</th></tr></thead>
+                <tbody id="repTaxBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. SETTINGS / BUSINESS PROFILE VIEW -->
+        <section id="view-settings" class="app-view" style="display: none;">
+          <div class="card" style="max-width: 760px;">
+            <h3>Business Profile &amp; Invoice Settings</h3>
+            <p style="margin-bottom: 18px;">These details appear on your generated PDF invoices.</p>
+            <div id="settingsAlert"></div>
+            <form onsubmit="saveSettings(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" id="setFullName" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label>Business Name</label>
+                  <input type="text" id="setBizName" class="form-control" required />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Phone</label>
+                  <input type="text" id="setPhone" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label>GST / Tax Number</label>
+                  <input type="text" id="setGst" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Business Address</label>
+                <textarea id="setAddress" class="form-control" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Business Logo (appears on PDF &amp; shared invoices)</label>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <img id="setLogoPreview" src="/img/zyra-logo.jpg" alt="Logo Preview" style="height:44px; max-width:150px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:4px 8px; background:#fff;" />
+                  <input type="file" id="setLogoFile" accept="image/png,image/jpeg,image/webp" class="form-control" style="max-width:260px;" onchange="onSelectBizLogo(event)" />
+                  <button type="button" class="btn btn-outline btn-sm" onclick="clearBizLogo()">Reset Default</button>
+                </div>
+                <input type="hidden" id="setLogoData" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Invoice Number Prefix</label>
+                  <input type="text" id="setPrefix" class="form-control" placeholder="INV-" />
+                </div>
+                <div class="form-group">
+                  <label>Default Payment Terms</label>
+                  <input type="text" id="setTerms" class="form-control" placeholder="Net 15" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Currency Code</label>
+                  <select id="setCurrency" class="form-control" onchange="syncCurrencySymbol()">
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Currency Symbol</label>
+                  <input type="text" id="setCurrencySymbol" class="form-control" value="₹" />
+                </div>
+              </div>
+              <div class="settings-actions">
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE / EDIT INVOICE -->
+  <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="invoiceModalTitle">Create Invoice</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('invoiceModal')">✕</button>
+      </div>
+      <form onsubmit="saveInvoice(event)">
+        <div class="modal-body">
+          <input type="hidden" id="invId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Customer *</label>
+              <select id="invCustomer" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label>Invoice Number *</label>
+              <input type="text" id="invNumber" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Invoice Date *</label>
+              <input type="date" id="invDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Due Date *</label>
+              <input type="date" id="invDueDate" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Terms</label>
+              <input type="text" id="invTerms" class="form-control" placeholder="Net 15" />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="invStatus" class="form-control">
+                <option value="Sent">Sent (Active)</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center;">
+            <strong>Line Items</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addInvoiceItemRow()">+ Add Item</button>
+          </div>
+          <div class="table-responsive" style="border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 22%;">Product/Service</th>
+                  <th style="width: 28%;">Description</th>
+                  <th style="width: 12%;">Qty</th>
+                  <th style="width: 16%;">Unit Price</th>
+                  <th style="width: 12%;">Tax %</th>
+                  <th style="width: 10%;"></th>
+                </tr>
+              </thead>
+              <tbody id="invoiceItemsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="form-row">
+            <div class="card" style="background: var(--bg); display: flex; flex-direction: column;">
+              <div class="form-group" style="margin-bottom: 0; flex: 1; display: flex; flex-direction: column;">
+                <label>Notes / Payment Instructions</label>
+                <textarea id="invNotes" class="form-control" rows="4" style="flex: 1;" placeholder="Thank you for your business!"></textarea>
+              </div>
+            </div>
+            <div class="card" style="background: var(--bg);">
+              <div class="form-group" style="margin-bottom: 10px;">
+                <label>Discount Amount</label>
+                <input type="number" step="0.01" min="0" id="invDiscount" class="form-control" value="0" oninput="recalcInvoicePreview()" />
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px;">
+                <span>Subtotal:</span><strong id="prevSubtotal">₹0.00</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 6px;">
+                <span>Tax (GST):</span><strong id="prevTax">₹0.00</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 1.08rem; color: var(--primary); border-top: 1px solid var(--border); padding-top: 6px;">
+                <strong>Total:</strong><strong id="prevTotal">₹0.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('invoiceModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER -->
+  <div class="modal-backdrop" id="customerModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="customerModalTitle">Add Customer</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('customerModal')">✕</button>
+      </div>
+      <form onsubmit="saveCustomer(event)">
+        <div class="modal-body">
+          <input type="hidden" id="custId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contact Name *</label>
+              <input type="text" id="custName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Business Name</label>
+              <input type="text" id="custBusiness" class="form-control" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="custEmail" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Phone</label>
+              <input type="text" id="custPhone" class="form-control" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>GST / Tax ID</label>
+            <input type="text" id="custGst" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Billing Address</label>
+            <textarea id="custAddress" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('customerModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRODUCT / SERVICE -->
+  <div class="modal-backdrop" id="productModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="productModalTitle">Add Product / Service</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('productModal')">✕</button>
+      </div>
+      <form onsubmit="saveProduct(event)">
+        <div class="modal-body">
+          <input type="hidden" id="prodId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label>Product / Service Name *</label>
+              <input type="text" id="prodName" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select id="prodType" class="form-control">
+                <option value="Service">Service</option>
+                <option value="Product">Product</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Item Code</label>
+              <input type="text" id="prodCode" class="form-control" placeholder="SRV-01" />
+            </div>
+            <div class="form-group">
+              <label>HSN / SAC Code</label>
+              <input type="text" id="prodHsnSac" class="form-control" placeholder="e.g. 998314" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Unit Price *</label>
+              <input type="number" step="0.01" min="0" id="prodPrice" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Unit of Measure</label>
+              <input type="text" id="prodUnit" class="form-control" value="Unit" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Applicable Tax Rate (%)</label>
+              <input type="number" step="0.01" min="0" id="prodTax" class="form-control" value="18" />
+            </div>
+            <div class="form-group">
+              <label>Stock Qty (optional)</label>
+              <input type="number" step="0.01" min="0" id="prodStock" class="form-control" placeholder="Leave blank for services" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="prodDesc" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('productModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT -->
+  <div class="modal-backdrop" id="paymentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Record Customer Payment</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('paymentModal')">✕</button>
+      </div>
+      <form onsubmit="savePayment(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Select Invoice *</label>
+            <select id="payInvoice" class="form-control" required onchange="onPaymentInvoiceChange()"></select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Date *</label>
+              <input type="date" id="payDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Amount *</label>
+              <input type="number" step="0.01" min="0.01" id="payAmount" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <select id="payMethod" class="form-control">
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Reference / Transaction ID</label>
+              <input type="text" id="payRef" class="form-control" placeholder="UTR / Ref #" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea id="payNotes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('paymentModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Payment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VIEW CUSTOMER INVOICE HISTORY -->
+  <div class="modal-backdrop" id="custHistoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="custHistoryTitle">Customer Invoice History</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('custHistoryModal')">✕</button>
+      </div>
+      <div class="modal-body" id="custHistoryBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW QUOTE -->
+  <div class="modal-backdrop" id="quoteModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Create Quote / Estimate</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('quoteModal')">✕</button>
+      </div>
+      <form onsubmit="saveQuote(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Customer *</label><select id="qCustomer" class="form-control" required></select></div>
+            <div class="form-group"><label>Quote Number *</label><input type="text" id="qNumber" class="form-control" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Quote Date *</label><input type="date" id="qDate" class="form-control" required /></div>
+            <div class="form-group"><label>Expiry Date *</label><input type="date" id="qExpiry" class="form-control" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Status</label>
+              <select id="qStatus" class="form-control"><option value="Sent">Sent</option><option value="Draft">Draft</option><option value="Accepted">Accepted</option></select>
+            </div>
+            <div class="form-group"><label>Discount</label><input type="number" step="0.01" min="0" id="qDiscount" class="form-control" value="0" /></div>
+          </div>
+          <div style="margin: 10px 0 8px; display: flex; justify-content: space-between; align-items: center;">
+            <strong>Quote Line Items</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addGenericItemRow('quoteItemsBody')">+ Add Item</button>
+          </div>
+          <div class="table-responsive" style="border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px;">
+            <table>
+              <thead><tr><th>Product/Service</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Tax %</th><th></th></tr></thead>
+              <tbody id="quoteItemsBody"></tbody>
+            </table>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="qNotes" class="form-control" rows="2">Valid for 30 days.</textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('quoteModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Quote</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NEW RECURRING INVOICE -->
+  <div class="modal-backdrop" id="recurringModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Create Recurring Invoice Profile</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('recurringModal')">✕</button>
+      </div>
+      <form onsubmit="saveRecurring(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Profile Name *</label><input type="text" id="recProfileName" class="form-control" required placeholder="Monthly Retainer" /></div>
+            <div class="form-group"><label>Customer *</label><select id="recCustomer" class="form-control" required></select></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Frequency *</label>
+              <select id="recFrequency" class="form-control"><option value="Monthly">Monthly</option><option value="Weekly">Weekly</option><option value="Quarterly">Quarterly</option><option value="Yearly">Yearly</option></select>
+            </div>
+            <div class="form-group"><label>Start Date *</label><input type="date" id="recStartDate" class="form-control" required /></div>
+          </div>
+          <div style="margin: 10px 0 8px; display: flex; justify-content: space-between; align-items: center;">
+            <strong>Recurring Items</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addGenericItemRow('recItemsBody')">+ Add Item</button>
+          </div>
+          <div class="table-responsive" style="border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 12px;">
+            <table>
+              <thead><tr><th>Product/Service</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Tax %</th><th></th></tr></thead>
+              <tbody id="recItemsBody"></tbody>
+            </table>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="recNotes" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('recurringModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD EXPENSE -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Record Business Expense</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+      <form onsubmit="saveExpense(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Date *</label><input type="date" id="expDate" class="form-control" required /></div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="expCategory" class="form-control" required>
+                <option value="Cloud & Hosting">Cloud &amp; Hosting</option>
+                <option value="Software & SaaS">Software &amp; SaaS</option>
+                <option value="Office Supplies">Office Supplies</option>
+                <option value="Travel & Meals">Travel &amp; Meals</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Rent & Utilities">Rent &amp; Utilities</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Vendor / Payee</label><input type="text" id="expVendor" class="form-control" placeholder="AWS / Vendor name" /></div>
+            <div class="form-group"><label>Amount *</label><input type="number" step="0.01" min="0.01" id="expAmount" class="form-control" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Tax Amount</label><input type="number" step="0.01" min="0" id="expTax" class="form-control" value="0" /></div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select id="expMethod" class="form-control"><option value="Bank Transfer">Bank Transfer</option><option value="UPI">UPI</option><option value="Card">Card</option><option value="Cash">Cash</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Customer (if billable)</label><select id="expCustomer" class="form-control"></select></div>
+            <div class="form-group"><label>Reference #</label><input type="text" id="expRef" class="form-control" /></div>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="expNotes" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('expenseModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LOG TIME -->
+  <div class="modal-backdrop" id="timeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Log Project Time</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('timeModal')">✕</button>
+      </div>
+      <form onsubmit="saveTimeLog(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group"><label>Customer *</label><select id="timeCustomer" class="form-control" required></select></div>
+            <div class="form-group"><label>Date *</label><input type="date" id="timeDate" class="form-control" required /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Project Name *</label><input type="text" id="timeProject" class="form-control" required placeholder="Website Redesign" /></div>
+            <div class="form-group"><label>Task Name *</label><input type="text" id="timeTask" class="form-control" required placeholder="Backend API" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Hours *</label><input type="number" step="0.25" min="0.25" id="timeHours" class="form-control" required value="1" /></div>
+            <div class="form-group"><label>Hourly Rate *</label><input type="number" step="0.01" min="0" id="timeRate" class="form-control" required value="1500" /></div>
+          </div>
+          <div class="form-group"><label>Notes</label><textarea id="timeNotes" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal('timeModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Time Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SHARE / SEND INVOICE -->
+  <div class="modal-backdrop" id="shareInvoiceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="shareModalTitle">Share Invoice</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('shareInvoiceModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="shareInvId" />
+        <div class="form-group">
+          <label>Public Invoice Link</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="shareUrlInput" class="form-control" readonly />
+            <button type="button" class="btn btn-outline" onclick="copyShareUrl()">Copy</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Send to Customer Email</label>
+          <div style="display:flex; gap:8px;">
+            <input type="email" id="shareEmailInput" class="form-control" placeholder="customer@company.com" />
+            <button type="button" class="btn btn-primary" onclick="sendInvoiceEmail()">Send Email</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <a id="shareWhatsappBtn" href="#" target="_blank" class="btn btn-outline" style="flex:1;">Share on WhatsApp</a>
+          <a id="shareOpenLinkBtn" href="#" target="_blank" class="btn btn-navy" style="flex:1;">Open Public View</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/app.js"></script>
+</body>
+</html>

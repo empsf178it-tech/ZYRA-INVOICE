@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Invoice — ZYRA Invoice</title>
+  <link rel="icon" type="image/png" href="/img/zyra-icon.png?v=3" />
+  <link rel="stylesheet" href="/css/styles.css?v=7" />
+  <style>
+    body { background: #F9FAFB; padding: 28px 16px; }
+    .pub-inv-wrap { max-width: 820px; margin: 0 auto; background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+    .pub-inv-bar { background: #1C2127; color: #F9FAFB; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pub-inv-body { padding: 28px 24px; }
+    .pub-inv-head { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-bottom: 2px solid #1C2127; padding-bottom: 18px; margin-bottom: 20px; }
+    .pub-inv-logo { max-height: 46px; max-width: 160px; object-fit: contain; margin-bottom: 8px; }
+    .pub-inv-totals { max-width: 300px; margin-left: auto; margin-top: 18px; }
+    .pub-inv-totals-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.95rem; }
+    .pub-inv-totals-row.grand { border-top: 2px solid #1C2127; margin-top: 6px; padding-top: 10px; font-weight: 800; font-size: 1.08rem; color: #FF6B00; }
+  </style>
+</head>
+<body>
+  <div class="pub-inv-wrap" id="pubInvCard">
+    <div class="pub-inv-bar">
+      <div class="brand" style="cursor:default;">
+        <img src="/img/zyra-icon.png?v=3" alt="ZYRA Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-title">ZYRA</span>
+          <span class="brand-subtitle">INVOICE</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" style="color:#F9FAFB; border-color:rgba(249,250,251,0.35);" onclick="window.print()">Print</button>
+        <a id="pubPdfBtn" class="btn btn-primary btn-sm" href="#">Download PDF</a>
+      </div>
+    </div>
+    <div class="pub-inv-body" id="pubInvContent">
+      <p style="color:var(--text-muted);">Loading invoice...</p>
+    </div>
+  </div>
+
+  <script>
+    (async function () {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const token = parts[parts.length - 1];
+      document.getElementById("pubPdfBtn").href = `/invoice/${encodeURIComponent(token)}/pdf`;
+      const container = document.getElementById("pubInvContent");
+      try {
+        const res = await fetch(`/api/public/invoice/${encodeURIComponent(token)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Invoice not found.");
+        const inv = data.invoice;
+        const items = data.items || [];
+        const sym = inv.biz_currency_symbol || "₹";
+        const money = (v) => `${sym}${Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const bal = Math.max(0, Number(inv.total_amount || 0) - Number(inv.paid_amount || 0));
+        const logoSrc = inv.biz_logo_data || "/img/zyra-logo.jpg";
+
+        document.title = `Invoice #${inv.invoice_number} — ${inv.biz_name}`;
+        container.innerHTML = `
+          <div class="pub-inv-head">
+            <div>
+              <img src="${logoSrc}" alt="${inv.biz_name}" class="pub-inv-logo" />
+              <div style="font-weight:700; font-size:1.05rem;">${inv.biz_name}</div>
+              <div style="font-size:0.88rem; color:var(--text-muted); white-space:pre-line;">${inv.biz_address || ""}</div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">${inv.biz_email || ""}${inv.biz_phone ? " • " + inv.biz_phone : ""}</div>
+              ${inv.biz_gst ? `<div style="font-size:0.85rem; color:var(--text-muted);">GSTIN: ${inv.biz_gst}</div>` : ""}
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:1.5rem; font-weight:800; color:#FF6B00;">INVOICE</div>
+              <div style="font-weight:700;">#${inv.invoice_number}</div>
+              <div style="margin:6px 0;"><span class="badge">${inv.status}</span></div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">Date: ${inv.invoice_date}</div>
+              <div style="font-size:0.88rem; color:var(--text-muted);">Due: ${inv.due_date}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:20px;">
+            <div style="font-size:0.78rem; text-transform:uppercase; font-weight:700; color:#F97316;">Bill To</div>
+            <div style="font-weight:700;">${inv.customer_business || inv.customer_name}</div>
+            ${inv.customer_business ? `<div style="font-size:0.9rem;">Attn: ${inv.customer_name}</div>` : ""}
+            <div style="font-size:0.88rem; color:var(--text-muted);">${inv.customer_address || ""}</div>
+            <div style="font-size:0.88rem; color:var(--text-muted);">${inv.customer_email || ""}${inv.customer_phone ? " • " + inv.customer_phone : ""}</div>
+            ${inv.customer_gst ? `<div style="font-size:0.85rem; color:var(--text-muted);">GSTIN: ${inv.customer_gst}</div>` : ""}
+          </div>
+
+          <div class="table-responsive" style="border:1px solid var(--border); border-radius:8px;">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Description</th><th>Qty</th><th>Unit Price</th><th>Tax %</th><th style="text-align:right;">Total</th></tr>
+              </thead>
+              <tbody>
+                ${items.map((it, idx) => `
+                  <tr>
+                    <td>${idx + 1}</td>
+                    <td>${it.description}</td>
+                    <td>${Number(it.quantity)}</td>
+                    <td>${money(it.unit_price)}</td>
+                    <td>${Number(it.tax_rate)}%</td>
+                    <td style="text-align:right;"><strong>${money(it.line_total)}</strong></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pub-inv-totals">
+            <div class="pub-inv-totals-row"><span>Subtotal</span><span>${money(inv.subtotal)}</span></div>
+            ${Number(inv.discount_amount) > 0 ? `<div class="pub-inv-totals-row"><span>Discount</span><span>-${money(inv.discount_amount)}</span></div>` : ""}
+            <div class="pub-inv-totals-row"><span>Tax (GST)</span><span>${money(inv.tax_amount)}</span></div>
+            <div class="pub-inv-totals-row"><span>Total</span><span>${money(inv.total_amount)}</span></div>
+            <div class="pub-inv-totals-row"><span>Paid</span><span>${money(inv.paid_amount)}</span></div>
+            <div class="pub-inv-totals-row grand"><span>Balance Due</span><span>${money(bal)}</span></div>
+          </div>
+
+          ${inv.notes ? `<div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border); font-size:0.88rem; color:var(--text-muted);"><strong>Notes:</strong> ${inv.notes}</div>` : ""}
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

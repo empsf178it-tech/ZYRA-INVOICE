@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZYRA Invoice — Smart Invoicing for Modern Businesses</title>
   <link rel="icon" type="image/png" href="img/zyra-icon.png?v=3" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <!-- Public Navigation -->
@@ -31,14 +31,13 @@
       </nav>
 
       <div class="pub-actions">
-        <a href="/app" id="navDashBtn" class="nav-dash-btn" onclick="openDashboardNav(event)" title="Open Dashboard">
+        <a href="/app" id="navDashBtn" class="nav-dash-btn" onclick="openDashboardNav(event)" title="Open Dashboard" aria-label="Open Dashboard">
           <svg class="door-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path class="door-frame" d="M13 4h3a2 2 0 0 1 2 2v14M2 20h18" />
             <path class="door-leaf" d="M5 20V5a2 2 0 0 1 2-2l6 1.5V20" />
             <circle class="door-knob" cx="10.5" cy="12" r="0.8" fill="currentColor" />
             <path class="door-arrow" d="M16 12h5m-2-2 2 2-2 2" />
           </svg>
-          <span>Dashboard</span>
         </a>
         <button id="navCtaBtn" class="btn btn-primary btn-sm nav-desktop-cta" onclick="showPage('login')">Login</button>
         <button class="mobile-menu-btn pub-mobile-btn" onclick="document.getElementById('pubLinks').classList.toggle('open')" aria-label="Toggle Menu">☰</button>

@@ -314,20 +314,20 @@ button, input, select, textarea {
 .nav-dash-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
   color: #F9FAFB;
   background: rgba(249, 115, 22, 0.12);
   border: 1px solid rgba(249, 115, 22, 0.38);
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  white-space: nowrap;
+  flex-shrink: 0;
 }
 .nav-dash-btn .door-icon {
-  width: 19px;
-  height: 19px;
+  width: 20px;
+  height: 20px;
   color: #FB923C;
   overflow: visible;
   transition: color 0.25s ease;

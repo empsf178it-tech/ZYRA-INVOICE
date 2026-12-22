@@ -249,14 +249,6 @@ function openDashboardNav(e) {
     const res = await fetch("/api/auth/me");
     if (res.ok) {
       isLoggedInSession = true;
-      const desktopBtn = document.getElementById("navCtaBtn");
-      if (desktopBtn) {
-        desktopBtn.outerHTML = `<a id="navCtaBtn" href="/app" class="btn btn-primary btn-sm nav-desktop-cta">Open Dashboard</a>`;
-      }
-      const mobileBtn = document.getElementById("mobileNavCtaBtn");
-      if (mobileBtn) {
-        mobileBtn.outerHTML = `<a id="mobileNavCtaBtn" href="/app" class="btn btn-primary">Open Dashboard</a>`;
-      }
     }
   } catch (_) {}
 })();

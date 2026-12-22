@@ -7,6 +7,7 @@ from functools import wraps
 import os
 import secrets
 import smtplib
+import threading
 import time
 from urllib.parse import quote
 
@@ -976,6 +977,8 @@ def create_invoice():
                     (inv_id, it["product_id"], it["description"], it["quantity"], it["unit_price"], it["tax_rate"], it["line_total"]),
                 )
         conn.commit()
+        if status == "Sent" and Config.SMTP_HOST:
+            _auto_send_invoice_email_async(inv_id, uid, request.host_url.rstrip("/"))
         return jsonify({"id": inv_id, "message": "Invoice created."}), 201
     except Exception as exc:
         conn.rollback()
@@ -1158,6 +1161,58 @@ def _ensure_invoice_share_token(cur, inv_id):
     token = secrets.token_urlsafe(18)
     cur.execute("UPDATE invoices SET share_token = %s WHERE id = %s", (token, inv_id))
     return token
+
+
+def _auto_send_invoice_email_async(inv_id, uid, base_url):
+    def _worker():
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT i.*, c.name AS customer_name, c.business_name AS customer_business,
+                           c.email AS customer_email, c.phone AS customer_phone,
+                           c.billing_address AS customer_address, c.gst_number AS customer_gst
+                    FROM invoices i
+                    JOIN customers c ON c.id = i.customer_id
+                    WHERE i.id = %s AND i.user_id = %s
+                    """,
+                    (inv_id, uid),
+                )
+                invoice = cur.fetchone()
+                if not invoice or not (invoice.get("customer_email") or "").strip():
+                    return
+                token = _ensure_invoice_share_token(cur, inv_id)
+                cur.execute("SELECT * FROM invoice_items WHERE invoice_id = %s ORDER BY id ASC", (inv_id,))
+                items = cur.fetchall()
+                cur.execute("SELECT * FROM users WHERE id = %s", (uid,))
+                user = cur.fetchone()
+            conn.commit()
+
+            sym = user.get("currency_symbol") or "₹"
+            share_url = f"{base_url}/invoice/{token}"
+            subject = f"Invoice #{invoice['invoice_number']} from {user['business_name']}"
+            body = (
+                f"Dear {invoice['customer_name']},\n\n"
+                f"Please find attached invoice #{invoice['invoice_number']} for {sym}{float(invoice['total_amount']):,.2f} "
+                f"(Due Date: {invoice['due_date']}).\n\n"
+                f"View online: {share_url}\n\n"
+                f"Thank you,\n{user['business_name']}"
+            )
+            pdf_buf = generate_invoice_pdf(_serialize(invoice), _serialize(items), _serialize(user))
+            _send_smtp_email(
+                invoice["customer_email"].strip(),
+                subject,
+                body,
+                pdf_buf.getvalue(),
+                f"{invoice['invoice_number']}.pdf",
+            )
+        except Exception as exc:
+            print(f"Auto-email skipped/failed for invoice {inv_id}: {exc}")
+        finally:
+            conn.close()
+
+    threading.Thread(target=_worker, daemon=True).start()
 
 
 @app.route("/api/invoices/<int:inv_id>/share", methods=["POST"])

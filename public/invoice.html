@@ -16,6 +16,9 @@
     .pub-inv-totals { max-width: 300px; margin-left: auto; margin-top: 18px; }
     .pub-inv-totals-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.95rem; }
     .pub-inv-totals-row.grand { border-top: 2px solid #1C2127; margin-top: 6px; padding-top: 10px; font-weight: 800; font-size: 1.08rem; color: #FF6B00; }
+    .pub-print-btn { background: rgba(249,250,251,0.12); color: #F9FAFB; border: 1px solid rgba(249,250,251,0.35); }
+    .pub-print-btn:hover { background: rgba(249,250,251,0.22); color: #FFFFFF; }
+    @media print { body { padding: 0; background: #FFFFFF; } .pub-inv-bar { display: none; } .pub-inv-wrap { border: none; box-shadow: none; } }
   </style>
 </head>
 <body>
@@ -29,7 +32,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline btn-sm" style="color:#F9FAFB; border-color:rgba(249,250,251,0.35);" onclick="window.print()">Print</button>
+        <button class="btn btn-sm pub-print-btn" onclick="window.print()">Print</button>
         <a id="pubPdfBtn" class="btn btn-primary btn-sm" href="#">Download PDF</a>
       </div>
     </div>

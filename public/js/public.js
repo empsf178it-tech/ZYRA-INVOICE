@@ -232,11 +232,23 @@ async function launchDemo() {
   }
 }
 
+let isLoggedInSession = false;
+
+function openDashboardNav(e) {
+  if (e) e.preventDefault();
+  if (isLoggedInSession) {
+    window.location.href = "/app";
+  } else {
+    launchDemo();
+  }
+}
+
 // Check if already logged in when visiting /
 (async function checkSession() {
   try {
     const res = await fetch("/api/auth/me");
     if (res.ok) {
+      isLoggedInSession = true;
       const desktopBtn = document.getElementById("navCtaBtn");
       if (desktopBtn) {
         desktopBtn.outerHTML = `<a id="navCtaBtn" href="/app" class="btn btn-primary btn-sm nav-desktop-cta">Open Dashboard</a>`;

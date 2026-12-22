@@ -311,6 +311,54 @@ button, input, select, textarea {
   font-size: 0.92rem;
   letter-spacing: 0.02em;
 }
+.nav-dash-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #F9FAFB;
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.nav-dash-btn .door-icon {
+  width: 19px;
+  height: 19px;
+  color: #FB923C;
+  overflow: visible;
+  transition: color 0.25s ease;
+}
+.nav-dash-btn .door-leaf,
+.nav-dash-btn .door-knob {
+  transform-origin: 5px 12px;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-dash-btn .door-arrow {
+  opacity: 0.75;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.nav-dash-btn:hover {
+  background: rgba(255, 107, 0, 0.22);
+  border-color: #FF6B00;
+  color: #FFFFFF;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(255, 107, 0, 0.26);
+}
+.nav-dash-btn:hover .door-icon {
+  color: #FF6B00;
+}
+.nav-dash-btn:hover .door-leaf,
+.nav-dash-btn:hover .door-knob {
+  transform: perspective(120px) rotateY(-46deg);
+}
+.nav-dash-btn:hover .door-arrow {
+  transform: translateX(3px);
+  opacity: 1;
+}
 .pub-mobile-cta {
   display: none;
 }

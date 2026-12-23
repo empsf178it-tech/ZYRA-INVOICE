@@ -612,6 +612,32 @@ def list_customers():
         conn.close()
 
 
+def _auto_send_customer_welcome_email_async(cid, uid, customer_name, customer_email):
+    def _worker():
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT business_name FROM users WHERE id = %s", (uid,))
+                user = cur.fetchone()
+            if not user:
+                return
+            biz_name = user.get("business_name") or "ZYRA Invoice"
+            subject = f"Welcome! Added as a customer by {biz_name}"
+            body = (
+                f"Dear {customer_name},\n\n"
+                f"You have been added as a customer by {biz_name} on ZYRA Invoice.\n"
+                f"You will receive your invoices and billing updates at this email address ({customer_email}).\n\n"
+                f"Thank you,\n{biz_name}"
+            )
+            _send_smtp_email(customer_email, subject, body)
+        except Exception as exc:
+            print(f"Auto-email skipped/failed for customer {cid}: {exc}")
+        finally:
+            conn.close()
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 @app.route("/api/customers", methods=["POST"])
 @login_required
 def create_customer():
@@ -620,6 +646,8 @@ def create_customer():
     name = (data.get("name") or "").strip()
     if not name:
         return jsonify({"error": "Customer name is required."}), 400
+
+    email = (data.get("email") or "").strip()
 
     conn = get_connection()
     try:
@@ -634,7 +662,7 @@ def create_customer():
                     uid,
                     name,
                     (data.get("business_name") or "").strip(),
-                    (data.get("email") or "").strip(),
+                    email,
                     (data.get("phone") or "").strip(),
                     (data.get("billing_address") or "").strip(),
                     (data.get("gst_number") or "").strip(),
@@ -642,6 +670,8 @@ def create_customer():
             )
             cid = cur.fetchone()["id"]
         conn.commit()
+        if email and _is_email_configured():
+            _auto_send_customer_welcome_email_async(cid, uid, name, email)
         return jsonify({"id": cid, "message": "Customer added."}), 201
     finally:
         conn.close()

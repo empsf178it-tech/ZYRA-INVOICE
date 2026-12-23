@@ -252,3 +252,44 @@ function openDashboardNav(e) {
     }
   } catch (_) {}
 })();
+
+(function initHeroTypewriter() {
+  const el = document.getElementById("heroTypedWord");
+  if (!el) return;
+
+  const words = [
+    "Modern Businesses.",
+    "Growing Teams.",
+    "Smart Freelancers.",
+    "GST & Agencies."
+  ];
+  let wordIndex = 0;
+  let charIndex = words[0].length;
+  let isDeleting = true;
+
+  function tick() {
+    const current = words[wordIndex];
+    if (isDeleting) {
+      charIndex--;
+      el.textContent = current.slice(0, charIndex);
+      if (charIndex === 0) {
+        isDeleting = false;
+        wordIndex = (wordIndex + 1) % words.length;
+        setTimeout(tick, 320);
+        return;
+      }
+      setTimeout(tick, 42);
+    } else {
+      charIndex++;
+      el.textContent = current.slice(0, charIndex);
+      if (charIndex === current.length) {
+        isDeleting = true;
+        setTimeout(tick, 1700);
+        return;
+      }
+      setTimeout(tick, 75);
+    }
+  }
+
+  setTimeout(tick, 1500);
+})();

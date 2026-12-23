@@ -1643,6 +1643,54 @@ def list_quotes():
         conn.close()
 
 
+def _auto_send_quote_email_async(qid, uid):
+    def _worker():
+        conn = get_connection()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT q.*, c.name AS customer_name, c.business_name AS customer_business,
+                           c.email AS customer_email, c.phone AS customer_phone,
+                           c.billing_address AS customer_address, c.gst_number AS customer_gst
+                    FROM quotes q
+                    JOIN customers c ON c.id = q.customer_id
+                    WHERE q.id = %s AND q.user_id = %s
+                    """,
+                    (qid, uid),
+                )
+                q = cur.fetchone()
+                if not q or not (q.get("customer_email") or "").strip():
+                    return
+                cur.execute("SELECT * FROM quote_items WHERE quote_id = %s ORDER BY id ASC", (qid,))
+                items = cur.fetchall()
+                cur.execute("SELECT * FROM users WHERE id = %s", (uid,))
+                user = cur.fetchone()
+
+            sym = user.get("currency_symbol") or "₹"
+            subject = f"Quote #{q['quote_number']} from {user['business_name']}"
+            body = (
+                f"Dear {q['customer_name']},\n\n"
+                f"Please find attached quote #{q['quote_number']} for {sym}{float(q['total_amount']):,.2f} "
+                f"(Valid Until: {q['expiry_date']}).\n\n"
+                f"Thank you,\n{user['business_name']}"
+            )
+            pdf_buf = generate_invoice_pdf(_serialize(q), _serialize(items), _serialize(user), doc_type="QUOTE")
+            _send_smtp_email(
+                q["customer_email"].strip(),
+                subject,
+                body,
+                pdf_buf.getvalue(),
+                f"{q['quote_number']}.pdf",
+            )
+        except Exception as exc:
+            print(f"Auto-email skipped/failed for quote {qid}: {exc}")
+        finally:
+            conn.close()
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
 @app.route("/api/quotes", methods=["POST"])
 @login_required
 def create_quote():
@@ -1681,6 +1729,8 @@ def create_quote():
                     (qid, it["product_id"], it["description"], it["quantity"], it["unit_price"], it["tax_rate"], it["line_total"]),
                 )
         conn.commit()
+        if status == "Sent" and _is_email_configured():
+            _auto_send_quote_email_async(qid, uid)
         return jsonify({"id": qid, "message": "Quote created."}), 201
     finally:
         conn.close()

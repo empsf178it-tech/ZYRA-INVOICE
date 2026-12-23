@@ -204,7 +204,7 @@ async function loadCustomers() {
     ? cachedCustomers
         .map(
           (c) => `
-        <tr>
+        <tr style="cursor:pointer;" onclick="viewCustomerDetails(${c.id})">
           <td>
             <strong>${c.business_name || c.name}</strong>
             ${c.business_name ? `<div style="font-size:0.8rem; color:var(--text-muted);">${c.name}</div>` : ""}
@@ -214,8 +214,8 @@ async function loadCustomers() {
           <td>${c.invoice_count || 0}</td>
           <td><strong>${fmtMoney(c.outstanding_balance)}</strong></td>
           <td>${statusBadge(c.status)}</td>
-          <td class="actions-cell">
-            <button class="btn btn-outline btn-sm" onclick="viewCustomerHistory(${c.id}, '${(c.business_name || c.name).replace(/'/g, "\\'")}')">History</button>
+          <td class="actions-cell" onclick="event.stopPropagation()">
+            <button class="btn btn-outline btn-sm" onclick="viewCustomerDetails(${c.id})">Details</button>
             <button class="btn btn-outline btn-sm" onclick="editCustomer(${c.id})">Edit</button>
             <button class="btn btn-ghost btn-sm" onclick="toggleArchiveCustomer(${c.id})">${c.status === "Active" ? "Archive" : "Restore"}</button>
           </td>
@@ -283,12 +283,45 @@ async function toggleArchiveCustomer(id) {
   loadCustomers();
 }
 
-async function viewCustomerHistory(id, name) {
+async function viewCustomerDetails(id) {
+  const c = cachedCustomers.find((x) => x.id === id);
+  const titleName = c ? (c.business_name || c.name) : "Customer";
+  document.getElementById("custHistoryTitle").textContent = `Customer Details — ${titleName}`;
+  document.getElementById("custHistoryBody").innerHTML = `<div class="empty-state">Loading details...</div>`;
+  openModal("custHistoryModal");
+
   const data = await api(`/api/customers/${id}/invoices`);
-  document.getElementById("custHistoryTitle").textContent = `Invoices — ${name}`;
   const list = data.invoices || [];
-  document.getElementById("custHistoryBody").innerHTML = list.length
-    ? `<table><thead><tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>` +
+
+  const detailsHtml = c
+    ? `
+      <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:1.05rem; font-weight:700;">${c.business_name || c.name}</div>
+            ${c.business_name ? `<div style="font-size:0.86rem; color:var(--text-muted);">Contact: ${c.name}</div>` : ""}
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${statusBadge(c.status)}
+            <button class="btn btn-outline btn-sm" onclick="closeModal('custHistoryModal'); editCustomer(${c.id});">Edit</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:0.88rem;">
+          <div><span style="color:var(--text-muted);">Email:</span><br><strong>${c.email || "—"}</strong></div>
+          <div><span style="color:var(--text-muted);">Phone:</span><br><strong>${c.phone || "—"}</strong></div>
+          <div><span style="color:var(--text-muted);">GST / Tax ID:</span><br><strong>${c.gst_number || "—"}</strong></div>
+          <div><span style="color:var(--text-muted);">Outstanding:</span><br><strong style="color:var(--warning);">${fmtMoney(c.outstanding_balance)}</strong></div>
+        </div>
+        <div style="margin-top:10px; font-size:0.88rem;">
+          <span style="color:var(--text-muted);">Billing Address:</span><br>
+          <strong>${(c.billing_address || "—").replace(/\n/g, "<br>")}</strong>
+        </div>
+      </div>`
+    : "";
+
+  const historyHtml = list.length
+    ? `<div style="font-weight:700; margin-bottom:8px;">Invoice History (${list.length})</div>
+       <table><thead><tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead><tbody>` +
       list
         .map(
           (i) =>
@@ -297,7 +330,12 @@ async function viewCustomerHistory(id, name) {
         .join("") +
       `</tbody></table>`
     : `<div class="empty-state">No invoices for this customer yet.</div>`;
-  openModal("custHistoryModal");
+
+  document.getElementById("custHistoryBody").innerHTML = detailsHtml + historyHtml;
+}
+
+async function viewCustomerHistory(id, name) {
+  return viewCustomerDetails(id);
 }
 
 // -------------------- Products & Services --------------------

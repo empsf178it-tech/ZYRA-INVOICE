@@ -955,9 +955,15 @@ async function saveQuote(e) {
 }
 
 async function convertQuote(id) {
-  const res = await api(`/api/quotes/${id}/convert`, { method: "POST" });
-  showToast(res.message || "Converted to invoice!");
-  loadQuotes();
+  try {
+    const res = await api(`/api/quotes/${id}/convert`, { method: "POST" });
+    showToast(res.message || "Converted to invoice!");
+    loadQuotes();
+    loadInvoices();
+    loadDashboard();
+  } catch (err) {
+    showToast(err.message || "Failed to convert quote.");
+  }
 }
 
 async function deleteQuote(id) {
@@ -1027,9 +1033,15 @@ async function saveRecurring(e) {
 }
 
 async function generateRecurringNow(id) {
-  const res = await api(`/api/recurring/${id}/generate`, { method: "POST" });
-  showToast(res.message || "Invoice generated!");
-  loadRecurring();
+  try {
+    const res = await api(`/api/recurring/${id}/generate`, { method: "POST" });
+    showToast(res.message || "Invoice generated!");
+    loadRecurring();
+    loadInvoices();
+    loadDashboard();
+  } catch (err) {
+    showToast(err.message || "Failed to generate invoice.");
+  }
 }
 
 async function toggleRecurring(id) {

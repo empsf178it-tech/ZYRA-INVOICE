@@ -941,6 +941,39 @@ def export_products_csv():
 # -------------------- Invoices --------------------
 
 
+def _generate_next_invoice_number(cur, uid):
+    cur.execute("SELECT invoice_prefix FROM users WHERE id = %s", (uid,))
+    prefix = (cur.fetchone() or {}).get("invoice_prefix") or "INV-"
+    cur.execute("SELECT invoice_number FROM invoices WHERE user_id = %s", (uid,))
+    existing = {r["invoice_number"] for r in cur.fetchall()}
+    max_num = 1000
+    for num_str in existing:
+        if num_str and num_str.startswith(prefix):
+            tail = num_str[len(prefix):]
+            if tail.isdigit():
+                max_num = max(max_num, int(tail))
+    candidate = max_num + 1
+    while f"{prefix}{candidate}" in existing:
+        candidate += 1
+    return f"{prefix}{candidate}"
+
+
+def _generate_next_quote_number(cur, uid):
+    prefix = "QT-"
+    cur.execute("SELECT quote_number FROM quotes WHERE user_id = %s", (uid,))
+    existing = {r["quote_number"] for r in cur.fetchall()}
+    max_num = 1000
+    for num_str in existing:
+        if num_str and num_str.startswith(prefix):
+            tail = num_str[len(prefix):]
+            if tail.isdigit():
+                max_num = max(max_num, int(tail))
+    candidate = max_num + 1
+    while f"{prefix}{candidate}" in existing:
+        candidate += 1
+    return f"{prefix}{candidate}"
+
+
 @app.route("/api/invoices/next-number", methods=["GET"])
 @login_required
 def next_invoice_number():
@@ -948,11 +981,7 @@ def next_invoice_number():
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT invoice_prefix FROM users WHERE id = %s", (uid,))
-            prefix = (cur.fetchone() or {}).get("invoice_prefix") or "INV-"
-            cur.execute("SELECT COUNT(*) AS cnt FROM invoices WHERE user_id = %s", (uid,))
-            cnt = cur.fetchone()["cnt"]
-            return jsonify({"invoice_number": f"{prefix}{1001 + cnt}"})
+            return jsonify({"invoice_number": _generate_next_invoice_number(cur, uid)})
     finally:
         conn.close()
 
@@ -1606,9 +1635,7 @@ def next_quote_number():
     conn = get_connection()
     try:
         with conn.cursor() as cur:
-            cur.execute("SELECT COUNT(*) AS cnt FROM quotes WHERE user_id = %s", (uid,))
-            cnt = cur.fetchone()["cnt"]
-            return jsonify({"quote_number": f"QT-{1001 + cnt}"})
+            return jsonify({"quote_number": _generate_next_quote_number(cur, uid)})
     finally:
         conn.close()
 
@@ -1770,12 +1797,10 @@ def convert_quote_to_invoice(qid):
             cur.execute("SELECT * FROM quote_items WHERE quote_id = %s", (qid,))
             items = cur.fetchall()
 
-            cur.execute("SELECT invoice_prefix, default_payment_terms FROM users WHERE id = %s", (uid,))
+            cur.execute("SELECT default_payment_terms FROM users WHERE id = %s", (uid,))
             u = cur.fetchone() or {}
-            prefix = u.get("invoice_prefix") or "INV-"
             terms = u.get("default_payment_terms") or "Net 15"
-            cur.execute("SELECT COUNT(*) AS cnt FROM invoices WHERE user_id = %s", (uid,))
-            inv_num = f"{prefix}{1001 + cur.fetchone()['cnt']}"
+            inv_num = _generate_next_invoice_number(cur, uid)
 
             today = date.today()
             cur.execute(
@@ -1800,6 +1825,8 @@ def convert_quote_to_invoice(qid):
                 )
             cur.execute("UPDATE quotes SET status = 'Invoiced', converted_invoice_id = %s WHERE id = %s", (inv_id, qid))
         conn.commit()
+        if _is_email_configured():
+            _auto_send_invoice_email_async(inv_id, uid, request.host_url.rstrip("/"))
         return jsonify({"invoice_id": inv_id, "invoice_number": inv_num, "message": f"Converted to {inv_num}."})
     finally:
         conn.close()
@@ -1961,10 +1988,7 @@ def generate_from_recurring(rid):
             cur.execute("SELECT * FROM recurring_invoice_items WHERE recurring_id = %s", (rid,))
             items = cur.fetchall()
 
-            cur.execute("SELECT invoice_prefix FROM users WHERE id = %s", (uid,))
-            prefix = (cur.fetchone() or {}).get("invoice_prefix") or "INV-"
-            cur.execute("SELECT COUNT(*) AS cnt FROM invoices WHERE user_id = %s", (uid,))
-            inv_num = f"{prefix}{1001 + cur.fetchone()['cnt']}"
+            inv_num = _generate_next_invoice_number(cur, uid)
 
             inv_date = date.today()
             cur.execute(
@@ -1990,6 +2014,8 @@ def generate_from_recurring(rid):
             next_dt = _advance_date(r["next_invoice_date"], r["frequency"])
             cur.execute("UPDATE recurring_invoices SET next_invoice_date = %s WHERE id = %s", (next_dt, rid))
         conn.commit()
+        if _is_email_configured():
+            _auto_send_invoice_email_async(inv_id, uid, request.host_url.rstrip("/"))
         return jsonify({"invoice_id": inv_id, "invoice_number": inv_num, "message": f"Generated {inv_num}."})
     finally:
         conn.close()
@@ -2197,12 +2223,10 @@ def invoice_time_logs():
             ]
             clean_items, subtotal, discount, tax_amount, total = _compute_invoice_totals(items, 0)
 
-            cur.execute("SELECT invoice_prefix, default_payment_terms FROM users WHERE id = %s", (uid,))
+            cur.execute("SELECT default_payment_terms FROM users WHERE id = %s", (uid,))
             u = cur.fetchone() or {}
-            prefix = u.get("invoice_prefix") or "INV-"
             terms = u.get("default_payment_terms") or "Net 15"
-            cur.execute("SELECT COUNT(*) AS cnt FROM invoices WHERE user_id = %s", (uid,))
-            inv_num = f"{prefix}{1001 + cur.fetchone()['cnt']}"
+            inv_num = _generate_next_invoice_number(cur, uid)
             today = date.today()
 
             cur.execute(

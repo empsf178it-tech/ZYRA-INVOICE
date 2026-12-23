@@ -413,13 +413,15 @@ button, input, select, textarea {
 
 .hero {
   min-height: calc(100vh - 70px);
+  min-height: calc(100dvh - 70px);
   display: flex;
   align-items: center;
   padding: 40px 0;
   background-color: #1C2127;
-  background-image:
-    radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.22), transparent 45%),
-    radial-gradient(circle at 12% 85%, rgba(255, 107, 0, 0.18), transparent 45%);
+  background-image: url("../img/image.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #F9FAFB;
   border-bottom: 1px solid rgba(249, 115, 22, 0.2);
 }

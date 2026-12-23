@@ -189,6 +189,54 @@ function renderDashboard(data) {
           )
           .join("")
       : `<tr><td colspan="4" class="empty-state">No payments recorded yet.</td></tr>`;
+
+  loadRevenueLeaks();
+}
+
+async function loadRevenueLeaks() {
+  const grid = document.getElementById("revenueLeakGrid");
+  const badge = document.getElementById("leakTotalBadge");
+  if (!grid || !badge) return;
+  try {
+    const d = await api("/api/revenue-leaks");
+    const total = Number(d.total_recoverable || 0);
+    badge.textContent = total > 0 ? `Recoverable: ${fmtMoney(total)}` : "No Leaks Detected";
+    badge.className = `badge ${total > 0 ? "badge-overdue" : "badge-paid"}`;
+
+    const tl = d.unbilled_time || {};
+    const rec = d.due_recurring || {};
+    const ov = d.overdue_invoices || {};
+    const rising = d.rising_expenses || [];
+
+    grid.innerHTML = `
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Unbilled Time Logs</div>
+        <div style="font-size:1.15rem; font-weight:800; color:#EA580C; margin:4px 0;">${fmtMoney(tl.unbilled_amount || 0)}</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${Number(tl.total_hours || 0).toFixed(1)} hrs across ${tl.cnt || 0} log(s)</div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('timetracking')">Invoice Hours</button>
+      </div>
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Due Recurring Profiles</div>
+        <div style="font-size:1.15rem; font-weight:800; color:#1C2127; margin:4px 0;">${fmtMoney(rec.due_amount || 0)}</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${rec.cnt || 0} profile(s) ready to bill</div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('recurring')">Generate Now</button>
+      </div>
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Overdue Balances</div>
+        <div style="font-size:1.15rem; font-weight:800; color:var(--danger); margin:4px 0;">${fmtMoney(ov.overdue_amount || 0)}</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${ov.cnt || 0} overdue invoice(s)</div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('invoices')">Collect Now</button>
+      </div>
+      <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+        <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Rising Expenses &amp; Proposals</div>
+        <div style="font-size:1.15rem; font-weight:800; color:#1C2127; margin:4px 0;">${rising.length} Alert(s) • ${d.pending_negotiations || 0} Proposal(s)</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">${rising.length ? `Top spike: ${rising[0].category}` : "Expenses stable this month"}</div>
+        <button class="btn btn-outline btn-sm" onclick="switchView('${d.pending_negotiations ? "invoices" : "expenses"}')">Review</button>
+      </div>
+    `;
+  } catch (err) {
+    badge.textContent = "Unavailable";
+  }
 }
 
 // -------------------- Customers --------------------
@@ -494,6 +542,7 @@ async function loadInvoices() {
           <td class="actions-cell">
             <a class="btn btn-navy btn-sm" href="/api/invoices/${i.id}/pdf" target="_blank">PDF</a>
             <button class="btn btn-outline btn-sm" onclick="openShareInvoice(${i.id}, '${i.invoice_number}')">Share</button>
+            <button class="btn btn-outline btn-sm" onclick="openCollabModal(${i.id}, '${i.invoice_number}')">Proof &amp; Negotiate</button>
             <button class="btn btn-outline btn-sm" onclick="editInvoice(${i.id})">Edit</button>
             ${i.status !== "Paid" ? `<button class="btn btn-outline btn-sm" onclick="openPaymentModal(${i.id})">Pay</button>` : ""}
             <button class="btn btn-danger btn-sm" onclick="deleteInvoice(${i.id})">Del</button>
@@ -1302,3 +1351,111 @@ async function sendInvoiceEmail() {
     window.location.href = "/";
   }
 })();
+
+// -------------------- Proof of Work & Negotiation Room --------------------
+
+async function openCollabModal(invId, invNumber) {
+  document.getElementById("collabInvId").value = invId;
+  document.getElementById("collabModalTitle").textContent = `Proof & Negotiation — ${invNumber}`;
+  document.getElementById("proofDate").value = new Date().toISOString().slice(0, 10);
+  openModal("collabModal");
+  await refreshCollabModal(invId);
+}
+
+async function refreshCollabModal(invId) {
+  const d = await api(`/api/invoices/${invId}/collaboration`);
+  const inv = d.invoice;
+  document.getElementById("collabSummaryBar").innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); padding:10px 12px; border-radius:var(--radius-sm); font-size:0.86rem;">
+      <div><strong>${inv.invoice_number}</strong> • Due: <strong>${inv.due_date}</strong> • Total: <strong>${fmtMoney(inv.total_amount)}</strong></div>
+      <a href="${d.share_url}" target="_blank" class="btn btn-navy btn-sm">Open Client Collaboration Link</a>
+    </div>
+  `;
+
+  const proofsEl = document.getElementById("collabProofsList");
+  const proofs = d.proofs || [];
+  proofsEl.innerHTML = proofs.length
+    ? proofs
+        .map(
+          (p) => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:10px; background:#fff; font-size:0.85rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong>${p.title}</strong>
+            ${p.customer_verified ? `<span class="badge badge-paid">Verified (${p.verified_by || "Client"})</span>` : `<span class="badge badge-draft">Awaiting Sign-off</span>`}
+          </div>
+          <div style="color:var(--text-muted); font-size:0.78rem; margin-top:2px;">${p.completed_by || "Team"} ${p.completion_date ? "• " + p.completion_date : ""}</div>
+          ${p.notes ? `<div style="margin-top:4px;">${p.notes}</div>` : ""}
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            ${p.proof_url ? `<a href="${p.proof_url}" target="_blank" class="btn btn-outline btn-sm">View Link</a>` : ""}
+            <button class="btn btn-danger btn-sm" onclick="deleteInvoiceProof(${invId}, ${p.id})">Remove</button>
+          </div>
+        </div>`
+        )
+        .join("")
+    : `<div class="empty-state">No proof of work attached yet.</div>`;
+
+  const negEl = document.getElementById("collabNegotiationsList");
+  const negs = d.negotiations || [];
+  negEl.innerHTML = negs.length
+    ? negs
+        .map(
+          (n) => `
+        <div style="border:1px solid var(--border); border-radius:8px; padding:10px; background:#fff; font-size:0.85rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <strong style="color:#EA580C;">${n.proposal_type}</strong>
+            ${statusBadge(n.status === "Accepted" ? "Paid" : n.status === "Rejected" ? "Overdue" : "Sent")}
+          </div>
+          <div>${n.message}</div>
+          ${(n.proposed_due_date || n.proposed_amount) ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:3px;">${n.proposed_due_date ? "Proposed Due: " + n.proposed_due_date + " " : ""}${n.proposed_amount ? "• Amount: " + fmtMoney(n.proposed_amount) : ""}</div>` : ""}
+          ${n.status === "Pending"
+            ? `<div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn btn-primary btn-sm" onclick="respondNegotiation(${invId}, ${n.id}, 'Accepted')">Accept</button>
+                <button class="btn btn-danger btn-sm" onclick="respondNegotiation(${invId}, ${n.id}, 'Rejected')">Reject</button>
+              </div>`
+            : n.owner_reply
+              ? `<div style="margin-top:6px; font-size:0.8rem; color:var(--text-muted);">Reply: ${n.owner_reply}</div>`
+              : ""}
+        </div>`
+        )
+        .join("")
+    : `<div class="empty-state">No client negotiation requests yet.</div>`;
+}
+
+async function addInvoiceProof(e) {
+  e.preventDefault();
+  const invId = document.getElementById("collabInvId").value;
+  await api(`/api/invoices/${invId}/proofs`, {
+    method: "POST",
+    body: JSON.stringify({
+      title: document.getElementById("proofTitle").value,
+      completed_by: document.getElementById("proofBy").value,
+      completion_date: document.getElementById("proofDate").value,
+      proof_url: document.getElementById("proofUrl").value,
+      notes: document.getElementById("proofNotes").value,
+    }),
+  });
+  document.getElementById("proofTitle").value = "";
+  document.getElementById("proofUrl").value = "";
+  document.getElementById("proofNotes").value = "";
+  showToast("Proof of work attached.");
+  await refreshCollabModal(invId);
+}
+
+async function deleteInvoiceProof(invId, pid) {
+  await api(`/api/invoices/${invId}/proofs/${pid}`, { method: "DELETE" });
+  showToast("Proof removed.");
+  await refreshCollabModal(invId);
+}
+
+async function respondNegotiation(invId, nid, decision) {
+  const reply = prompt(`Optional reply to client (${decision}):`, decision === "Accepted" ? "Approved! Updated invoice schedule." : "Unable to approve this request.");
+  if (reply === null) return;
+  await api(`/api/invoices/${invId}/negotiations/${nid}/respond`, {
+    method: "POST",
+    body: JSON.stringify({ status: decision, owner_reply: reply }),
+  });
+  showToast(`Proposal ${decision.toLowerCase()}.`);
+  await refreshCollabModal(invId);
+  loadInvoices();
+  loadDashboard();
+}

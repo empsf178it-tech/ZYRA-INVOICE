@@ -190,3 +190,34 @@ CREATE TABLE IF NOT EXISTS time_logs (
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+CREATE TABLE IF NOT EXISTS invoice_proofs (
+    id SERIAL PRIMARY KEY,
+    invoice_id INT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(200) NOT NULL,
+    proof_url TEXT DEFAULT '',
+    completed_by VARCHAR(150) DEFAULT '',
+    completion_date DATE NULL,
+    notes TEXT DEFAULT '',
+    customer_verified SMALLINT NOT NULL DEFAULT 0,
+    verified_by VARCHAR(150) DEFAULT '',
+    verified_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS invoice_negotiations (
+    id SERIAL PRIMARY KEY,
+    invoice_id INT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    sender_role TEXT NOT NULL DEFAULT 'Customer' CHECK (sender_role IN ('Customer', 'Business')),
+    proposal_type VARCHAR(60) NOT NULL DEFAULT 'Item Clarification',
+    proposed_due_date DATE NULL,
+    proposed_amount DECIMAL(12, 2) NULL,
+    message TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Accepted', 'Rejected')),
+    owner_reply TEXT DEFAULT '',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    resolved_at TIMESTAMP NULL
+);

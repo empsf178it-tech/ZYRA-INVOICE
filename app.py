@@ -1485,7 +1485,87 @@ def get_public_invoice(token):
                 return jsonify({"error": "Invoice link not found or expired."}), 404
             cur.execute("SELECT * FROM invoice_items WHERE invoice_id = %s ORDER BY id ASC", (invoice["id"],))
             items = cur.fetchall()
-        return jsonify(_serialize({"invoice": invoice, "items": items}))
+            cur.execute("SELECT * FROM invoice_proofs WHERE invoice_id = %s ORDER BY id ASC", (invoice["id"],))
+            proofs = cur.fetchall()
+            cur.execute("SELECT * FROM invoice_negotiations WHERE invoice_id = %s ORDER BY id DESC", (invoice["id"],))
+            negotiations = cur.fetchall()
+        return jsonify(_serialize({"invoice": invoice, "items": items, "proofs": proofs, "negotiations": negotiations}))
+    finally:
+        conn.close()
+
+
+@app.route("/api/public/invoice/<token>/proofs/<int:proof_id>/verify", methods=["POST"])
+def verify_public_invoice_proof(token, proof_id):
+    data = request.get_json(silent=True) or {}
+    verified_by = (data.get("verified_by") or "").strip()
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT i.id, c.name AS customer_name
+                FROM invoices i
+                JOIN customers c ON c.id = i.customer_id
+                WHERE i.share_token = %s
+                """,
+                (token,),
+            )
+            inv = cur.fetchone()
+            if not inv:
+                return jsonify({"error": "Invoice link not found."}), 404
+            signer = verified_by or inv["customer_name"] or "Customer"
+            cur.execute(
+                """
+                UPDATE invoice_proofs
+                SET customer_verified = 1, verified_by = %s, verified_at = CURRENT_TIMESTAMP
+                WHERE id = %s AND invoice_id = %s
+                RETURNING id
+                """,
+                (signer, proof_id, inv["id"]),
+            )
+            if not cur.fetchone():
+                return jsonify({"error": "Proof item not found."}), 404
+        conn.commit()
+        return jsonify({"message": f"Work verified & signed off by {signer}."})
+    finally:
+        conn.close()
+
+
+@app.route("/api/public/invoice/<token>/negotiate", methods=["POST"])
+def submit_public_negotiation(token):
+    data = request.get_json(silent=True) or {}
+    proposal_type = data.get("proposal_type") or "Item Clarification"
+    if proposal_type not in ("Due Date Change", "Installment Plan", "Item Clarification"):
+        proposal_type = "Item Clarification"
+    proposed_due_date = (data.get("proposed_due_date") or "").strip() or None
+    proposed_amount = data.get("proposed_amount")
+    if proposed_amount in ("", None):
+        proposed_amount = None
+    else:
+        proposed_amount = max(0.0, float(proposed_amount))
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "Please enter a message or proposal details."}), 400
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, user_id FROM invoices WHERE share_token = %s", (token,))
+            inv = cur.fetchone()
+            if not inv:
+                return jsonify({"error": "Invoice link not found."}), 404
+            cur.execute(
+                """
+                INSERT INTO invoice_negotiations (
+                    invoice_id, user_id, sender_role, proposal_type, proposed_due_date, proposed_amount, message, status
+                ) VALUES (%s, %s, 'Customer', %s, %s, %s, %s, 'Pending')
+                RETURNING id
+                """,
+                (inv["id"], inv["user_id"], proposal_type, proposed_due_date, proposed_amount, message),
+            )
+            nid = cur.fetchone()["id"]
+        conn.commit()
+        return jsonify({"id": nid, "message": "Your request has been sent to the business owner."}), 201
     finally:
         conn.close()
 
@@ -2424,6 +2504,216 @@ def export_report_csv():
             mimetype="text/csv",
             headers={"Content-Disposition": f"attachment; filename={filename}"},
         )
+    finally:
+        conn.close()
+
+
+# -------------------- Proof of Work & Negotiation Room --------------------
+
+
+@app.route("/api/invoices/<int:inv_id>/collaboration", methods=["GET"])
+@login_required
+def get_invoice_collaboration(inv_id):
+    uid = session["user_id"]
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id, invoice_number, due_date, total_amount, paid_amount, status, share_token FROM invoices WHERE id = %s AND user_id = %s", (inv_id, uid))
+            inv = cur.fetchone()
+            if not inv:
+                return jsonify({"error": "Invoice not found."}), 404
+            token = inv.get("share_token") or _ensure_invoice_share_token(cur, inv_id)
+            cur.execute("SELECT * FROM invoice_proofs WHERE invoice_id = %s ORDER BY id ASC", (inv_id,))
+            proofs = cur.fetchall()
+            cur.execute("SELECT * FROM invoice_negotiations WHERE invoice_id = %s ORDER BY id DESC", (inv_id,))
+            negotiations = cur.fetchall()
+        conn.commit()
+        return jsonify(_serialize({
+            "invoice": inv,
+            "share_url": f"{request.host_url.rstrip('/')}/invoice/{token}",
+            "proofs": proofs,
+            "negotiations": negotiations,
+        }))
+    finally:
+        conn.close()
+
+
+@app.route("/api/invoices/<int:inv_id>/proofs", methods=["POST"])
+@login_required
+def add_invoice_proof(inv_id):
+    uid = session["user_id"]
+    data = request.get_json(silent=True) or {}
+    title = (data.get("title") or "").strip()
+    if not title:
+        return jsonify({"error": "Milestone / deliverable title is required."}), 400
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM invoices WHERE id = %s AND user_id = %s", (inv_id, uid))
+            if not cur.fetchone():
+                return jsonify({"error": "Invoice not found."}), 404
+            cur.execute(
+                """
+                INSERT INTO invoice_proofs (invoice_id, user_id, title, proof_url, completed_by, completion_date, notes)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    inv_id,
+                    uid,
+                    title,
+                    (data.get("proof_url") or "").strip(),
+                    (data.get("completed_by") or "").strip(),
+                    (data.get("completion_date") or "").strip() or None,
+                    (data.get("notes") or "").strip(),
+                ),
+            )
+            pid = cur.fetchone()["id"]
+        conn.commit()
+        return jsonify({"id": pid, "message": "Proof of work attached."}), 201
+    finally:
+        conn.close()
+
+
+@app.route("/api/invoices/<int:inv_id>/proofs/<int:pid>", methods=["DELETE"])
+@login_required
+def delete_invoice_proof(inv_id, pid):
+    uid = session["user_id"]
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM invoice_proofs WHERE id = %s AND invoice_id = %s AND user_id = %s", (pid, inv_id, uid))
+        conn.commit()
+        return jsonify({"message": "Proof removed."})
+    finally:
+        conn.close()
+
+
+@app.route("/api/invoices/<int:inv_id>/negotiations/<int:nid>/respond", methods=["POST"])
+@login_required
+def respond_invoice_negotiation(inv_id, nid):
+    uid = session["user_id"]
+    data = request.get_json(silent=True) or {}
+    decision = data.get("status")
+    if decision not in ("Accepted", "Rejected"):
+        return jsonify({"error": "Decision must be Accepted or Rejected."}), 400
+    owner_reply = (data.get("owner_reply") or "").strip()
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT * FROM invoice_negotiations WHERE id = %s AND invoice_id = %s AND user_id = %s",
+                (nid, inv_id, uid),
+            )
+            neg = cur.fetchone()
+            if not neg:
+                return jsonify({"error": "Proposal not found."}), 404
+            cur.execute(
+                """
+                UPDATE invoice_negotiations
+                SET status = %s, owner_reply = %s, resolved_at = CURRENT_TIMESTAMP
+                WHERE id = %s
+                """,
+                (decision, owner_reply, nid),
+            )
+            if decision == "Accepted" and neg.get("proposed_due_date"):
+                cur.execute(
+                    "UPDATE invoices SET due_date = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s AND user_id = %s",
+                    (neg["proposed_due_date"], inv_id, uid),
+                )
+        conn.commit()
+        return jsonify({"message": f"Proposal {decision.lower()}."})
+    finally:
+        conn.close()
+
+
+# -------------------- Revenue Leak Detector --------------------
+
+
+@app.route("/api/revenue-leaks", methods=["GET"])
+@login_required
+def get_revenue_leaks():
+    uid = session["user_id"]
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            # 1. Unbilled Time Logs
+            cur.execute(
+                """
+                SELECT COUNT(*) AS cnt,
+                       COALESCE(SUM(hours), 0) AS total_hours,
+                       COALESCE(SUM(hours * hourly_rate), 0) AS unbilled_amount
+                FROM time_logs
+                WHERE user_id = %s AND is_billable = 1 AND status = 'Unbilled'
+                """,
+                (uid,),
+            )
+            tl = cur.fetchone()
+
+            # 2. Due / Unbilled Recurring Profiles
+            cur.execute(
+                """
+                SELECT COUNT(*) AS cnt,
+                       COALESCE(SUM(total_amount), 0) AS due_amount
+                FROM recurring_invoices
+                WHERE user_id = %s AND status = 'Active' AND next_invoice_date <= CURRENT_DATE
+                """,
+                (uid,),
+            )
+            rec = cur.fetchone()
+
+            # 3. Overdue Invoices
+            cur.execute(
+                """
+                SELECT COUNT(*) AS cnt,
+                       COALESCE(SUM(total_amount - paid_amount), 0) AS overdue_amount
+                FROM invoices
+                WHERE user_id = %s AND status = 'Overdue'
+                """,
+                (uid,),
+            )
+            ov = cur.fetchone()
+
+            # 4. Rising Expenses (this month vs previous month)
+            cur.execute(
+                """
+                SELECT category,
+                       COALESCE(SUM(CASE WHEN DATE_TRUNC('month', expense_date) = DATE_TRUNC('month', CURRENT_DATE) THEN amount ELSE 0 END), 0) AS curr_amt,
+                       COALESCE(SUM(CASE WHEN DATE_TRUNC('month', expense_date) = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') THEN amount ELSE 0 END), 0) AS prev_amt
+                FROM expenses
+                WHERE user_id = %s
+                GROUP BY category
+                HAVING COALESCE(SUM(CASE WHEN DATE_TRUNC('month', expense_date) = DATE_TRUNC('month', CURRENT_DATE) THEN amount ELSE 0 END), 0)
+                     > COALESCE(SUM(CASE WHEN DATE_TRUNC('month', expense_date) = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') THEN amount ELSE 0 END), 0) * 1.15
+                   AND COALESCE(SUM(CASE WHEN DATE_TRUNC('month', expense_date) = DATE_TRUNC('month', CURRENT_DATE - INTERVAL '1 month') THEN amount ELSE 0 END), 0) > 0
+                ORDER BY curr_amt DESC
+                LIMIT 3
+                """,
+                (uid,),
+            )
+            rising_exp = cur.fetchall()
+
+            # 5. Pending Client Negotiations
+            cur.execute(
+                """
+                SELECT COUNT(*) AS cnt
+                FROM invoice_negotiations
+                WHERE user_id = %s AND status = 'Pending'
+                """,
+                (uid,),
+            )
+            pending_neg = cur.fetchone()["cnt"]
+
+        total_recoverable = float(tl["unbilled_amount"]) + float(rec["due_amount"]) + float(ov["overdue_amount"])
+        return jsonify(_serialize({
+            "total_recoverable": round(total_recoverable, 2),
+            "unbilled_time": tl,
+            "due_recurring": rec,
+            "overdue_invoices": ov,
+            "rising_expenses": rising_exp,
+            "pending_negotiations": pending_neg,
+        }))
     finally:
         conn.close()
 

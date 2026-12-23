@@ -42,10 +42,11 @@
   </div>
 
   <script>
-    (async function () {
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      const token = parts[parts.length - 1];
-      document.getElementById("pubPdfBtn").href = `/invoice/${encodeURIComponent(token)}/pdf`;
+    const parts = window.location.pathname.split("/").filter(Boolean);
+    const token = parts[parts.length - 1];
+    document.getElementById("pubPdfBtn").href = `/invoice/${encodeURIComponent(token)}/pdf`;
+
+    async function loadPublicInvoice() {
       const container = document.getElementById("pubInvContent");
       try {
         const res = await fetch(`/api/public/invoice/${encodeURIComponent(token)}`);
@@ -116,11 +117,122 @@
           </div>
 
           ${inv.notes ? `<div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border); font-size:0.88rem; color:var(--text-muted);"><strong>Notes:</strong> ${inv.notes}</div>` : ""}
+
+          ${(data.proofs && data.proofs.length) ? `
+            <div style="margin-top:24px; padding-top:18px; border-top:2px solid var(--border);">
+              <div style="font-size:1rem; font-weight:700; margin-bottom:10px; color:#1C2127;">Proof of Work &amp; Verified Deliverables</div>
+              <div style="display:grid; gap:10px;">
+                ${data.proofs.map((p) => `
+                  <div style="border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:#F9FAFB; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <div>
+                      <div style="font-weight:700; color:#1C2127;">${p.title}</div>
+                      <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">
+                        ${p.completed_by ? `Completed by <strong>${p.completed_by}</strong>` : ""}
+                        ${p.completion_date ? ` • ${p.completion_date}` : ""}
+                      </div>
+                      ${p.notes ? `<div style="font-size:0.85rem; margin-top:4px; color:#334155;">${p.notes}</div>` : ""}
+                      ${p.proof_url ? `<div style="margin-top:6px;"><a href="${p.proof_url}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View Proof / Attachment</a></div>` : ""}
+                    </div>
+                    <div style="text-align:right;">
+                      ${p.customer_verified
+                        ? `<span class="badge badge-paid">Verified by ${p.verified_by || "Customer"}</span>`
+                        : `<button class="btn btn-primary btn-sm" onclick="verifyPublicProof(${p.id})">Verify &amp; Approve Work</button>`}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <div style="margin-top:24px; padding-top:18px; border-top:2px solid var(--border);">
+            <div style="font-size:1rem; font-weight:700; margin-bottom:6px; color:#1C2127;">Invoice Negotiation &amp; Collaboration Room</div>
+            <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Need a different due date, installment split, or clarification on an item? Send a request directly to ${inv.biz_name}.</div>
+            <form onsubmit="submitNegotiation(event)" style="background:#FFF7ED; border:1px solid #FED7AA; border-radius:10px; padding:14px; margin-bottom:14px;">
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:10px;">
+                <div>
+                  <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Request Type</label>
+                  <select id="negType" class="form-control">
+                    <option value="Due Date Change">Due Date Change</option>
+                    <option value="Installment Plan">Installment / Partial Plan</option>
+                    <option value="Item Clarification">Item Clarification</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Proposed Due Date (optional)</label>
+                  <input type="date" id="negDueDate" class="form-control" />
+                </div>
+                <div>
+                  <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">Proposed Installment Amount</label>
+                  <input type="number" step="0.01" id="negAmount" class="form-control" placeholder="e.g. 20000" />
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input type="text" id="negMessage" class="form-control" style="flex:1; min-width:220px;" placeholder="Explain your request (e.g. Pay ₹20,000 now and balance in 15 days)..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Send Request</button>
+              </div>
+              <div id="negFeedback" style="font-size:0.84rem; margin-top:8px;"></div>
+            </form>
+
+            ${(data.negotiations && data.negotiations.length) ? `
+              <div style="display:grid; gap:8px;">
+                ${data.negotiations.map((n) => `
+                  <div style="border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:#fff;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                      <strong style="font-size:0.88rem; color:#EA580C;">${n.proposal_type}</strong>
+                      <span class="badge ${n.status === "Accepted" ? "badge-paid" : n.status === "Rejected" ? "badge-overdue" : "badge-sent"}">${n.status}</span>
+                    </div>
+                    <div style="font-size:0.88rem; color:#1C2127;">${n.message}</div>
+                    ${(n.proposed_due_date || n.proposed_amount) ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">${n.proposed_due_date ? `Proposed Date: ${n.proposed_due_date} ` : ""}${n.proposed_amount ? `• Proposed Amount: ${money(n.proposed_amount)}` : ""}</div>` : ""}
+                    ${n.owner_reply ? `<div style="font-size:0.84rem; color:#0F766E; margin-top:6px; background:#F0FDFA; padding:6px 8px; border-radius:6px;"><strong>Business Reply:</strong> ${n.owner_reply}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div style="font-size:0.84rem; color:var(--text-muted);">No negotiation requests yet.</div>`}
+          </div>
         `;
       } catch (err) {
         container.innerHTML = `<div class="alert alert-error">${err.message}</div>`;
       }
-    })();
+    }
+
+    async function verifyPublicProof(proofId) {
+      const signer = prompt("Enter your name to digitally verify & approve this work:", "");
+      if (signer === null) return;
+      const res = await fetch(`/api/public/invoice/${encodeURIComponent(token)}/proofs/${proofId}/verify`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ verified_by: signer }),
+      });
+      if (res.ok) {
+        loadPublicInvoice();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || "Could not verify work.");
+      }
+    }
+
+    async function submitNegotiation(e) {
+      e.preventDefault();
+      const fb = document.getElementById("negFeedback");
+      const res = await fetch(`/api/public/invoice/${encodeURIComponent(token)}/negotiate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          proposal_type: document.getElementById("negType").value,
+          proposed_due_date: document.getElementById("negDueDate").value,
+          proposed_amount: document.getElementById("negAmount").value,
+          message: document.getElementById("negMessage").value,
+        }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        loadPublicInvoice();
+      } else {
+        fb.innerHTML = `<span style="color:#DC2626;">${d.error || "Failed to send request."}</span>`;
+      }
+    }
+
+    loadPublicInvoice();
   </script>
 </body>
 </html>

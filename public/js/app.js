@@ -948,15 +948,17 @@ async function loadQuotes() {
         .map(
           (q) => `
         <tr>
-          <td><strong>${q.quote_number}</strong></td>
+          <td style="white-space:nowrap;"><strong>${q.quote_number}</strong></td>
           <td>${q.customer_business || q.customer_name}</td>
-          <td>${q.quote_date}</td>
-          <td>${q.expiry_date}</td>
-          <td><strong>${fmtMoney(q.total_amount)}</strong></td>
-          <td>${statusBadge(q.status)}</td>
+          <td style="white-space:nowrap;">${q.quote_date}</td>
+          <td style="white-space:nowrap;">${q.expiry_date}</td>
+          <td style="white-space:nowrap;"><strong>${fmtMoney(q.total_amount)}</strong></td>
+          <td style="white-space:nowrap;">${statusBadge(q.status)}</td>
           <td class="actions-cell">
             <a class="btn btn-navy btn-sm" href="/api/quotes/${q.id}/pdf" target="_blank">PDF</a>
-            ${q.status !== "Invoiced" ? `<button class="btn btn-primary btn-sm" onclick="convertQuote(${q.id})">Convert to Invoice</button>` : ""}
+            ${q.status !== "Invoiced"
+              ? `<button class="btn btn-primary btn-sm" onclick="convertQuote(${q.id})">Convert to Invoice</button>`
+              : `<button class="btn btn-primary btn-sm" tabindex="-1" aria-hidden="true" style="visibility:hidden; pointer-events:none;">Convert to Invoice</button>`}
             <button class="btn btn-danger btn-sm" onclick="deleteQuote(${q.id})">Del</button>
           </td>
         </tr>`

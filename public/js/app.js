@@ -532,19 +532,21 @@ async function loadInvoices() {
         .map(
           (i) => `
         <tr>
-          <td><strong>${i.invoice_number}</strong></td>
+          <td style="white-space:nowrap;"><strong>${i.invoice_number}</strong></td>
           <td>${i.customer_business || i.customer_name}</td>
-          <td>${i.invoice_date}</td>
-          <td>${i.due_date}</td>
-          <td><strong>${fmtMoney(i.total_amount)}</strong></td>
-          <td>${fmtMoney(i.paid_amount)}</td>
-          <td>${statusBadge(i.status)}</td>
+          <td style="white-space:nowrap;">${i.invoice_date}</td>
+          <td style="white-space:nowrap;">${i.due_date}</td>
+          <td style="white-space:nowrap;"><strong>${fmtMoney(i.total_amount)}</strong></td>
+          <td style="white-space:nowrap;">${fmtMoney(i.paid_amount)}</td>
+          <td style="white-space:nowrap;">${statusBadge(i.status)}</td>
           <td class="actions-cell">
             <a class="btn btn-navy btn-sm" href="/api/invoices/${i.id}/pdf" target="_blank">PDF</a>
             <button class="btn btn-outline btn-sm" onclick="openShareInvoice(${i.id}, '${i.invoice_number}')">Share</button>
-            <button class="btn btn-outline btn-sm" onclick="openCollabModal(${i.id}, '${i.invoice_number}')">Proof &amp; Negotiate</button>
+            <button class="btn btn-outline btn-sm" title="Proof of Work & Negotiation Room" onclick="openCollabModal(${i.id}, '${i.invoice_number}')">Proof</button>
             <button class="btn btn-outline btn-sm" onclick="editInvoice(${i.id})">Edit</button>
-            ${i.status !== "Paid" ? `<button class="btn btn-outline btn-sm" onclick="openPaymentModal(${i.id})">Pay</button>` : ""}
+            ${i.status !== "Paid"
+              ? `<button class="btn btn-outline btn-sm" onclick="openPaymentModal(${i.id})">Pay</button>`
+              : `<button class="btn btn-outline btn-sm" tabindex="-1" aria-hidden="true" style="visibility:hidden; pointer-events:none;">Pay</button>`}
             <button class="btn btn-danger btn-sm" onclick="deleteInvoice(${i.id})">Del</button>
           </td>
         </tr>`
